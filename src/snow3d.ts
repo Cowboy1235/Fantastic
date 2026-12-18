@@ -31,6 +31,8 @@ export interface FighterPose2D {
   marker?: boolean;
   twoHand?: boolean;
   fig8Target?: [number, number];
+  latZ?: number;
+  yaw?: number;
 }
 
 export interface RenderFramePayload {
@@ -45,6 +47,7 @@ export interface RenderFramePayload {
   videoId?: string;
   duelZoneGlow?: 'high' | 'side' | 'low' | null;
   duelFlash?: 'good' | 'perfect' | 'bad' | null;
+  bindHold?: boolean;
   trailActive?: boolean;
   resetTrail?: boolean;
   clearPrints?: boolean;
@@ -822,10 +825,15 @@ class SnowArena3D {
     limb.jointB.position.copy(this.tmpB);
   }
 
-  private applyPose(f: Fighter3D, pose: FighterPose2D, facing: number): void {
+  private bindSparkCooldown = 0;
+
+  private applyPose(f: Fighter3D, pose: FighterPose2D, facing: number, dt: number): void {
     const isFront = pose.mode === 'front';
     const worldX = (px: number) => (px - CENTER_X_2D) * WORLD_SCALE;
     const worldY = (py: number) => Math.max(0.03, (GROUND_Y_2D - py) * WORLD_SCALE);
+
+    f.root.position.z = THREE.MathUtils.damp(f.root.position.z, pose.latZ ?? 0, 14, dt);
+    f.root.rotation.y = THREE.MathUtils.damp(f.root.rotation.y, pose.yaw ?? 0, 14, dt);
 
     const headPx = pose.cx;
     const headPy = pose.hy;
@@ -926,11 +934,12 @@ class SnowArena3D {
     f.bladeEdge.position.set(bladeMeters * 0.44, 0, 0);
 
     // Record exact world blade endpoints for clash spark intersection
-    f.handPosWorld.set(handX, handY, zWeapon);
+    const rootZ = f.root.position.z;
+    f.handPosWorld.set(handX, handY, zWeapon + rootZ);
     f.tipPosWorld.set(
       handX + Math.cos(pose.swordAng) * bladeMeters,
       handY - Math.sin(pose.swordAng) * bladeMeters,
-      zWeapon
+      zWeapon + rootZ
     );
 
     f.contactShadow.position.set(worldX(pose.cx), 0.012, 0);
@@ -1007,7 +1016,8 @@ class SnowArena3D {
       }
     }
 
-    this.flashLight.position.set(cx, cy, 0.45);
+    const cz = (p1.z + p2.z + g1.z + g2.z) * 0.25;
+    this.flashLight.position.set(cx, cy, cz + 0.45);
     this.flashIntensity = 4.2 * intensity;
 
     let spawned = 0;
@@ -1016,7 +1026,7 @@ class SnowArena3D {
       const sp = this.sparks[i];
       if (sp.active) continue;
       sp.active = true;
-      sp.pos.set(cx, cy, (Math.random() - 0.5) * 0.16);
+      sp.pos.set(cx, cy, cz + (Math.random() - 0.5) * 0.16);
       const ang = Math.random() * Math.PI * 2;
       const spd = 1.4 + Math.random() * 3.8 * intensity;
       sp.vel.set(Math.cos(ang) * spd, Math.sin(ang) * spd + 1.1, (Math.random() - 0.5) * 2.1);
@@ -1034,10 +1044,11 @@ class SnowArena3D {
       opacity: 0.45,
       depthWrite: false,
     });
+    const pz = this.player.root.position.z;
     [this.player.bootL.position, this.player.bootR.position].forEach((bp) => {
       const disc = new THREE.Mesh(new THREE.CircleGeometry(0.14, 12), mat.clone());
       disc.rotation.x = -Math.PI / 2;
-      disc.position.set(bp.x, 0.008, bp.z);
+      disc.position.set(bp.x, 0.008, bp.z + pz);
       disc.scale.set(1.3, 0.85, 1);
       this.printsGroup.add(disc);
       this.prints.push({ mesh: disc, life: 1.0 });
@@ -1133,13 +1144,23 @@ class SnowArena3D {
     this.controls.update();
 
     this.updateBladeSkin(payload.blade);
-    this.applyPose(this.player, payload.playerPose, 1);
+    this.applyPose(this.player, payload.playerPose, 1, dt);
 
     if (payload.showGhost && payload.ghostPose) {
       this.ghost.root.visible = true;
-      this.applyPose(this.ghost, payload.ghostPose, -1);
+      this.applyPose(this.ghost, payload.ghostPose, -1, dt);
     } else {
       this.ghost.root.visible = false;
+    }
+
+    if (payload.bindHold) {
+      this.bindSparkCooldown -= dt;
+      if (this.bindSparkCooldown <= 0) {
+        this.bindSparkCooldown = 0.16;
+        this.spawnSparksAtMidpoint(0.55);
+      }
+    } else {
+      this.bindSparkCooldown = 0;
     }
 
     // Footwork arrow marker

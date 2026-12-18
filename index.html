@@ -2018,6 +2018,13 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .duel-cam-head-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
     .duel-cam-view {
       position: relative;
@@ -2034,6 +2041,53 @@
       object-fit: cover;
       transform: scaleX(-1);
       display: block;
+    }
+    .duel-cam-view.is-wide-frame video,
+    .posture-preview-wrap.is-wide-frame video {
+      object-fit: contain;
+    }
+    .duel-cam-view.is-rear video,
+    .posture-preview-wrap.is-rear video {
+      transform: none;
+    }
+    .cam-ctrl-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cam-ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .cam-ctrl-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .cam-lens-select {
+      flex: 1;
+      min-width: 130px;
+      max-width: 100%;
+      background: #100d0b;
+      color: var(--ink);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 0.76rem;
+      font-family: inherit;
+      min-height: 36px;
+    }
+    .cam-lens-select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+    .cam-fov-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.35;
     }
     .duel-cam-overlay {
       position: absolute;
@@ -2124,10 +2178,63 @@
       background: rgba(255, 156, 74, 0.18);
       color: var(--gold);
     }
+    .duel-parry-btn.is-open-target {
+      border-color: var(--ready);
+      background: rgba(88, 214, 141, 0.16);
+      color: #dfffe9;
+    }
+    .duel-parry-btn.is-blade-blocked {
+      border-color: rgba(255, 107, 94, 0.45);
+      background: rgba(255, 82, 71, 0.08);
+      color: var(--muted);
+      opacity: 0.72;
+    }
+    .duel-parry-row.is-cam-mode .duel-parry-btn {
+      opacity: 0.62;
+    }
     .duel-parry-btn small {
       font-size: 0.72rem;
       font-weight: 600;
       color: var(--muted);
+    }
+    .duel-step-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .duel-step-btn {
+      min-height: 44px;
+      justify-content: center;
+      font-weight: 700;
+      gap: 6px;
+    }
+    .duel-step-btn.is-stepped {
+      border-color: var(--gold);
+      background: rgba(231, 169, 59, 0.2);
+      color: var(--gold);
+    }
+    .duel-lane-readout {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      padding: 0 4px;
+    }
+    @media (max-width: 640px) {
+      .duel-step-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .duel-lane-readout {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+    }
+    #duel-diff-tabs .seg-btn[data-ddiff="hard"].active {
+      background: var(--orange);
+      color: #191009;
     }
     .duel-controls-row {
       display: flex;
@@ -2136,6 +2243,16 @@
       flex-wrap: wrap;
       gap: 10px;
       margin-top: 12px;
+    }
+    .duel-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      font-variant-numeric: tabular-nums;
     }
 
     @media (max-width: 860px) {
@@ -2603,29 +2720,23 @@
       }
       .duel-cam-card {
         display: grid;
-        grid-template-columns: 220px minmax(0, 1fr);
+        grid-template-columns: 240px minmax(0, 1fr);
         column-gap: 14px;
         row-gap: 8px;
-        align-items: center;
+        align-items: start;
       }
       .duel-cam-card > .duel-cam-head {
         grid-column: 1 / -1;
       }
       .duel-cam-card > .duel-cam-view {
         grid-column: 1;
-        grid-row: 2 / span 3;
       }
-      .duel-cam-card > .duel-zone-meters {
+      .duel-cam-card > .duel-cam-side {
         grid-column: 2;
-        grid-row: 2;
-      }
-      .duel-cam-card > div:nth-child(4) {
-        grid-column: 2;
-        grid-row: 3;
-      }
-      .duel-cam-card > .duel-privacy {
-        grid-column: 2;
-        grid-row: 4;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
       }
       .duel-parry-row {
         gap: 12px;
@@ -2636,6 +2747,238 @@
       }
       .duel-parry-btn small {
         font-size: 0.78rem;
+      }
+    }
+
+    /* AI Upgrades: Persona Switcher, Action Chips, Custom Drill Cards, Posture Check, Duel Banter */
+    .coach-persona-bar {
+      display: flex;
+      gap: 4px;
+      padding: 8px 12px;
+      background: #16120f;
+      border-bottom: 1px solid var(--border);
+    }
+    .coach-persona-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: var(--surface-raised);
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 6px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+    .coach-persona-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    .coach-persona-btn.active {
+      color: var(--gold);
+      border-color: var(--gold);
+      background: rgba(231, 169, 59, 0.14);
+    }
+    .coach-persona-btn[data-persona="ghost"].active {
+      color: #8fd4ff;
+      border-color: #63b5f0;
+      background: rgba(99, 181, 240, 0.14);
+    }
+    .coach-persona-btn[data-persona="announcer"].active {
+      color: var(--orange);
+      border-color: var(--orange);
+      background: rgba(255, 156, 74, 0.16);
+    }
+    .coach-action-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .coach-action-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ready);
+      background: rgba(87, 193, 124, 0.12);
+      border: 1px solid rgba(87, 193, 124, 0.35);
+    }
+    .coach-action-chip.is-warn {
+      color: var(--orange);
+      background: rgba(255, 156, 74, 0.12);
+      border-color: rgba(255, 156, 74, 0.35);
+    }
+    .coach-drill-card {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(180deg, rgba(231, 169, 59, 0.11), rgba(14, 11, 9, 0.85));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coach-drill-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--gold);
+    }
+    .coach-drill-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+    .coach-drill-steps {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+    .coach-drill-steps li {
+      margin-bottom: 2px;
+    }
+    .coach-cam-btn {
+      min-width: 40px;
+      padding: 8px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      flex-shrink: 0;
+    }
+    .coach-posture-card {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .coach-posture-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .coach-posture-thumb {
+      width: 68px;
+      height: 52px;
+      border-radius: 7px;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+    .coach-posture-score {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .coach-posture-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.79rem;
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .coach-posture-grid strong {
+      color: var(--orange);
+    }
+    .posture-dialog {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .posture-preview-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0c0a09;
+      border: 1px solid var(--border-strong);
+    }
+    .posture-preview-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      display: block;
+    }
+    .posture-countdown {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: var(--gold);
+      background: rgba(12, 10, 9, 0.45);
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+    .posture-countdown.show {
+      display: flex;
+    }
+    .duel-banter {
+      margin-top: 10px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(90deg, rgba(24, 19, 15, 0.96), rgba(34, 24, 18, 0.92));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .duel-banter.is-ghost {
+      border-color: rgba(99, 181, 240, 0.55);
+      background: linear-gradient(90deg, rgba(16, 28, 42, 0.96), rgba(14, 20, 30, 0.94));
+    }
+    .duel-banter.is-announcer {
+      border-color: rgba(255, 156, 74, 0.6);
+      background: linear-gradient(90deg, rgba(36, 22, 12, 0.96), rgba(26, 17, 11, 0.94));
+    }
+    .duel-banter-speaker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+    .duel-banter.is-ghost .duel-banter-speaker { color: #8fd4ff; }
+    .duel-banter.is-announcer .duel-banter-speaker { color: var(--orange); }
+    .duel-banter-text {
+      font-size: 0.88rem;
+      color: var(--ink);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .duel-banter-actions {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    @media (pointer: coarse) {
+      .coach-persona-btn {
+        min-height: 38px;
+      }
+      .coach-cam-btn {
+        min-height: 44px;
+        min-width: 44px;
+      }
+      .cam-lens-select {
+        min-height: 42px;
+        font-size: 14px;
       }
     }
   </style>
@@ -2995,35 +3338,74 @@
             <div class="duel-cam-card">
               <div class="duel-cam-head">
                 <strong style="font-size: 0.86rem; color: var(--gold);">Camera Motion Sensor</strong>
-                <button type="button" class="btn btn-sm" id="btn-duel-cam-toggle">Enable Camera</button>
+                <div class="duel-cam-head-actions">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-duel-cam-flip" title="Switch Front / Back Camera">Flip: Front</button>
+                  <button type="button" class="btn btn-sm" id="btn-duel-cam-toggle">Enable Camera</button>
+                </div>
               </div>
-              <div class="duel-cam-view">
+              <div class="duel-cam-view is-wide-frame" id="duel-cam-view">
                 <video id="duel-video" playsinline muted autoplay></video>
                 <canvas class="duel-cam-overlay" id="duel-cam-overlay" width="320" height="240"></canvas>
                 <div class="duel-cam-placeholder" id="duel-cam-placeholder">
-                  <strong style="color: var(--ink);">Optional Local Camera</strong>
-                  <span>Stand back so your upper body &amp; knees fit inside the frame. Swing in the highlighted zone to parry!</span>
-                  <span style="color: var(--gold);">Or use the Parry buttons / keys 1, 2, 3 anytime.</span>
+                  <strong style="color: var(--ink);" id="duel-cam-placeholder-title">Buttons / Keys Mode Active</strong>
+                  <span id="duel-cam-placeholder-desc">Switch Input Mode to Camera Motion below (or tap Enable Camera) to scan your HIGH, SIDE &amp; LOW swings with extra swing time.</span>
+                  <span style="color: var(--gold);" id="duel-cam-placeholder-tip">Using Buttons / Keys 1, 2, 3 gives shorter reflex timers.</span>
                 </div>
               </div>
-              <div class="duel-zone-meters">
-                <div class="duel-meter">HIGH <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-high"></div></div></div>
-                <div class="duel-meter">SIDE <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-side"></div></div></div>
-                <div class="duel-meter">LOW <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-low"></div></div></div>
-              </div>
-              <div style="display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap;">
-                <span style="font-size: 0.72rem; color: var(--muted);">Sensitivity:</span>
-                <div class="segmented" id="duel-sens-tabs" role="group" aria-label="Motion sensitivity">
-                  <button type="button" class="seg-btn" data-dsens="low">Low</button>
-                  <button type="button" class="seg-btn active" data-dsens="normal">Normal</button>
-                  <button type="button" class="seg-btn" data-dsens="high">High</button>
+              <div class="duel-cam-side">
+                <div class="duel-zone-meters">
+                  <div class="duel-meter">HIGH <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-high"></div></div></div>
+                  <div class="duel-meter">SIDE <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-side"></div></div></div>
+                  <div class="duel-meter">LOW <div class="duel-meter-bar"><div class="duel-meter-fill" id="meter-low"></div></div></div>
                 </div>
+                <div class="cam-ctrl-stack">
+                  <div class="cam-ctrl-row">
+                    <span class="cam-ctrl-label">View Zoom:</span>
+                    <div class="segmented" id="duel-cam-zoom-tabs" role="group" aria-label="Shadow Duel camera zoom">
+                      <button type="button" class="seg-btn" data-camzoom="1">1x</button>
+                      <button type="button" class="seg-btn active" data-camzoom="0.5">0.5x</button>
+                      <button type="button" class="seg-btn" data-camzoom="0.25">0.25x</button>
+                      <button type="button" class="seg-btn" data-camzoom="0.1">0.1x</button>
+                    </div>
+                  </div>
+                  <div class="cam-ctrl-row" id="duel-lens-row">
+                    <span class="cam-ctrl-label">Lens:</span>
+                    <select class="cam-lens-select" id="duel-cam-lens" aria-label="Select Shadow Duel camera lens">
+                      <option value="">Auto (Widest Available)</option>
+                    </select>
+                  </div>
+                  <div class="cam-ctrl-row">
+                    <span class="cam-ctrl-label">Sensitivity:</span>
+                    <div class="segmented" id="duel-sens-tabs" role="group" aria-label="Motion sensitivity">
+                      <button type="button" class="seg-btn" data-dsens="low">Low</button>
+                      <button type="button" class="seg-btn active" data-dsens="normal">Normal</button>
+                      <button type="button" class="seg-btn" data-dsens="high">High</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="cam-fov-note" id="duel-cam-fov-note">Default 0.5x wide framing &middot; enable camera to detect lenses.</div>
+                <div class="duel-privacy">Video is checked 100% locally in your browser &mdash; never recorded, saved, or sent anywhere.</div>
               </div>
-              <div class="duel-privacy">Video is checked 100% locally in your browser &mdash; never recorded, saved, or sent anywhere.</div>
             </div>
           </div>
 
-          <div class="duel-parry-row">
+          <div class="duel-banter is-ghost" id="duel-banter" aria-live="polite">
+            <div style="min-width: 0; flex: 1;">
+              <div class="duel-banter-speaker" id="duel-banter-speaker">Frost Ghost Rival</div>
+              <div class="duel-banter-text" id="duel-banter-text">Step onto the snow, swordsman. Show me your guard.</div>
+            </div>
+            <div class="duel-banter-actions">
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-duel-persona-cycle" title="Switch Duel Commentator Persona">Switch Voice</button>
+            </div>
+          </div>
+
+          <div class="duel-step-row" id="duel-step-row">
+            <button type="button" class="btn duel-step-btn" data-dstep="left" id="btn-step-left">&larr; Sidestep Left <small>[A]</small></button>
+            <span class="duel-lane-readout" id="duel-lane-readout">Lane: Center &middot; Ghost Blade: Guard</span>
+            <button type="button" class="btn duel-step-btn" data-dstep="right" id="btn-step-right">Sidestep Right &rarr; <small>[D]</small></button>
+          </div>
+
+          <div class="duel-parry-row" id="duel-parry-row">
             <button type="button" class="duel-parry-btn" data-dparry="high" id="parry-btn-high">
               <span>High Parry (Ochs)</span>
               <small>Key [1] or [&uarr;]</small>
@@ -3040,10 +3422,18 @@
 
           <div class="duel-controls-row">
             <div class="btn-row">
+              <div class="segmented" id="duel-input-tabs" role="group" aria-label="Duel input mode">
+                <button type="button" class="seg-btn active" data-dinput="buttons">Buttons / Keys</button>
+                <button type="button" class="seg-btn" data-dinput="camera">Camera Motion</button>
+              </div>
+              <div class="segmented" id="duel-diff-tabs" role="group" aria-label="Duel difficulty">
+                <button type="button" class="seg-btn active" data-ddiff="normal">Normal</button>
+                <button type="button" class="seg-btn" data-ddiff="hard">Hard Mode</button>
+              </div>
               <div class="segmented" id="duel-pace-tabs" role="group" aria-label="Duel pace">
-                <button type="button" class="seg-btn" data-dpace="3.2">Apprentice 3.2s</button>
-                <button type="button" class="seg-btn active" data-dpace="2.2">Scholar 2.2s</button>
-                <button type="button" class="seg-btn" data-dpace="1.5">Master 1.5s</button>
+                <button type="button" class="seg-btn" data-dpace-tier="apprentice">Apprentice 2.0s</button>
+                <button type="button" class="seg-btn active" data-dpace-tier="scholar">Scholar 1.4s</button>
+                <button type="button" class="seg-btn" data-dpace-tier="master">Master 1.0s</button>
               </div>
               <div class="segmented" id="duel-cam-presets" role="group" aria-label="Duel camera angle">
                 <button type="button" class="seg-btn active" data-campreset="side">Side</button>
@@ -3058,8 +3448,11 @@
               <button type="button" class="btn btn-ghost" id="btn-duel-stop" style="display: none;">Stop</button>
             </div>
           </div>
-          <div style="font-size: 0.78rem; color: var(--muted); margin-top: 8px;">
-            Stakes: Correct parries chip Ghost HP, raise Combo &amp; build Pending XP (bonus for late-window <strong style="color: var(--gold);">Perfect Clashes</strong>). Wrong move or timeout resets Combo to 0, wipes Pending XP, and costs 1 Heart. Defeat the ghost to bank XP permanently!
+          <div class="duel-meta-line" id="duel-mode-meta">
+            Buttons Mode &middot; 1.4s parry window &middot; +6 XP base (+20 win bonus) &middot; Camera gives extra swing time
+          </div>
+          <div style="font-size: 0.78rem; color: var(--muted); margin-top: 6px;">
+            Fencing Rules: Parrying sparks &amp; blocks with zero wait &mdash; you have <strong style="color: var(--gold);">0.5s</strong> (<strong style="color: var(--gold);">1.0s</strong> on Camera) to strike where the Ghost's blade isn't! Sidestep Left/Right to flank cuts, attack first on Initiative turns, and watch for <strong style="color: var(--orange);">Feints</strong> in Hard Mode.
           </div>
         </div>
 
@@ -3082,6 +3475,7 @@
               <div class="segmented" role="group" aria-label="Callout pool">
                 <button type="button" class="seg-btn active" data-rpool="guards">Guards Only</button>
                 <button type="button" class="seg-btn" data-rpool="all">Guards + Cuts &amp; Parries</button>
+                <button type="button" class="seg-btn" data-rpool="custom" id="btn-rpool-custom" style="display: none;">AI Custom</button>
               </div>
               <button type="button" class="btn btn-sm" id="btn-react-voice">Voice: On</button>
               <button type="button" class="btn btn-sm" id="btn-react-chime">Chime: On</button>
@@ -3336,13 +3730,18 @@
   <aside class="coach-drawer" id="coach-drawer" aria-label="AI Sword Coach chat">
     <div class="coach-head">
       <div>
-        <div class="coach-title">Sword Coach</div>
-        <div class="coach-sub">Ask about guards, footwork, soreness, or app games</div>
+        <div class="coach-title" id="coach-title">Sword Coach</div>
+        <div class="coach-sub" id="coach-sub">Ask, command actions, build drills, or check form</div>
       </div>
       <div class="btn-row" style="gap: 6px;">
         <button type="button" class="btn btn-ghost btn-sm" id="coach-clear">Clear</button>
         <button type="button" class="btn btn-sm" id="coach-close" aria-label="Close Sword Coach">Close</button>
       </div>
+    </div>
+    <div class="coach-persona-bar" role="group" aria-label="Coach personality">
+      <button type="button" class="coach-persona-btn active" data-persona="instructor">Instructor</button>
+      <button type="button" class="coach-persona-btn" data-persona="announcer">Announcer</button>
+      <button type="button" class="coach-persona-btn" data-persona="ghost">Frost Ghost</button>
     </div>
     <div class="coach-messages" id="coach-messages"></div>
     <div class="coach-error" id="coach-error">
@@ -3350,10 +3749,66 @@
       <button type="button" class="btn btn-sm" id="coach-retry">Retry</button>
     </div>
     <form class="coach-form" id="coach-form">
-      <input type="text" class="coach-input" id="coach-input" placeholder="Ask about Pflug, footwork, parries..." maxlength="600" autocomplete="off" />
+      <button type="button" class="btn btn-sm coach-cam-btn" id="coach-camera-btn" title="Camera Posture Check" aria-label="Open camera Posture Check">&#128247;</button>
+      <input type="text" class="coach-input" id="coach-input" placeholder="Ask, build a drill, or say 'open High Parry'..." maxlength="600" autocomplete="off" />
       <button type="submit" class="btn btn-primary btn-sm" id="coach-send">Send</button>
     </form>
   </aside>
+
+  <!-- Camera Snapshot Posture Check Modal -->
+  <div class="modal-backdrop" id="posture-modal" role="dialog" aria-modal="true" aria-labelledby="posture-modal-title">
+    <div class="modal-dialog posture-dialog">
+      <div class="modal-head" style="margin-bottom: 0;">
+        <div>
+          <h3 id="posture-modal-title" style="margin: 0; color: var(--gold);">Camera Posture Check</h3>
+          <div style="font-size: 0.78rem; color: var(--muted);">Hold your guard &amp; snap one frame for instant AI form feedback.</div>
+        </div>
+        <div class="btn-row" style="gap: 6px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-posture-cam-flip" title="Switch Front / Back Camera">Flip: Front</button>
+          <button type="button" class="btn btn-sm" id="btn-posture-close">Close</button>
+        </div>
+      </div>
+      <div class="posture-preview-wrap is-wide-frame" id="posture-preview-wrap">
+        <video id="posture-video" playsinline muted autoplay></video>
+        <div class="posture-countdown" id="posture-countdown">3</div>
+      </div>
+      <div class="cam-ctrl-stack">
+        <div class="cam-ctrl-row">
+          <span class="cam-ctrl-label">View Zoom:</span>
+          <div class="segmented" id="posture-cam-zoom-tabs" role="group" aria-label="Posture Check camera zoom">
+            <button type="button" class="seg-btn" data-camzoom="1">1x</button>
+            <button type="button" class="seg-btn active" data-camzoom="0.5">0.5x</button>
+            <button type="button" class="seg-btn" data-camzoom="0.25">0.25x</button>
+            <button type="button" class="seg-btn" data-camzoom="0.1">0.1x</button>
+          </div>
+        </div>
+        <div class="cam-ctrl-row">
+          <span class="cam-ctrl-label">Lens:</span>
+          <select class="cam-lens-select" id="posture-cam-lens" aria-label="Select Posture Check camera lens">
+            <option value="">Auto (Widest Available)</option>
+          </select>
+        </div>
+        <div class="cam-fov-note" id="posture-cam-fov-note">Default 0.5x wide framing &middot; full uncropped sensor view.</div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <span style="font-size: 0.78rem; color: var(--muted);">Target Guard:</span>
+        <div class="segmented" id="posture-guard-tabs" role="group" aria-label="Target guard for posture check">
+          <button type="button" class="seg-btn active" data-pguard="Auto-Detect">Auto</button>
+          <button type="button" class="seg-btn" data-pguard="Vom Tag">Vom Tag</button>
+          <button type="button" class="seg-btn" data-pguard="Pflug">Pflug</button>
+          <button type="button" class="seg-btn" data-pguard="Ochs">Ochs</button>
+          <button type="button" class="seg-btn" data-pguard="Alber">Alber</button>
+        </div>
+      </div>
+      <div class="btn-row" style="justify-content: space-between;">
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary" id="btn-posture-snap-3">3s Timer Snap</button>
+          <button type="button" class="btn" id="btn-posture-snap-now">Snap Now</button>
+        </div>
+        <span style="font-size: 0.72rem; color: var(--dim);">Single frame only &mdash; never stored.</span>
+      </div>
+    </div>
+  </div>
 
   <!-- Launch Cloud Save Sign-In Modal -->
   <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
@@ -3832,6 +4287,7 @@
          State & Persistence
       --------------------------------------------------------- */
       const savedData = loadJSON("sst_v2_data", {});
+      const savedDuelPrefs = loadJSON("sst_duel_prefs", {});
       const state = {
         activeTab: "timer",
         preset: 15,
@@ -3896,7 +4352,10 @@
         duelWins: Number(savedData.duelWins || 0),
         duelBestCombo: Number(savedData.duelBestCombo || 0),
         duelBestXP: Number(savedData.duelBestXP || 0),
-        duelPace: 2.2,
+        duelInput: savedDuelPrefs.duelInput === "camera" ? "camera" : "buttons",
+        duelHard: Boolean(savedDuelPrefs.duelHard),
+        duelPaceTier: ["apprentice", "scholar", "master"].includes(savedDuelPrefs.duelPaceTier) ? savedDuelPrefs.duelPaceTier : "scholar",
+        duelPace: 1.4,
         duelSens: savedData.duelSens || "normal",
 
         equippedBlade: savedData.equippedBlade || "forged-gold",
@@ -3940,6 +4399,14 @@
           showGhost: state.showGhost,
           videoCamView: state.videoCamView
         };
+      }
+
+      function saveDuelPrefs() {
+        saveJSON("sst_duel_prefs", {
+          duelInput: state.duelInput,
+          duelHard: state.duelHard,
+          duelPaceTier: state.duelPaceTier
+        });
       }
 
       function persist() {
@@ -4638,20 +5105,34 @@
         }
       }
 
-      function pickReactionCmd() {
-        const pool = state.reactPool === "guards"
+      function getActiveReactionPool() {
+        if (state.reactPool === "custom" && state.customDrill && Array.isArray(state.customDrill.callouts) && state.customDrill.callouts.length > 0) {
+          return state.customDrill.callouts;
+        }
+        return state.reactPool === "guards"
           ? REACTION_POOL.filter(function (x) { return x.kind === "guard"; })
           : REACTION_POOL;
-        let idx = Math.floor(Math.random() * pool.length);
-        if (pool.length > 1 && idx === state.reactLastIdx) {
-          idx = (idx + 1) % pool.length;
+      }
+
+      function pickReactionCmd() {
+        const pool = getActiveReactionPool();
+        const isSeq = state.reactPool === "custom" && state.customDrill && state.customDrill.mode === "sequence";
+        let idx = 0;
+        if (isSeq) {
+          idx = (state.reactLastIdx + 1) % pool.length;
+        } else {
+          idx = Math.floor(Math.random() * pool.length);
+          if (pool.length > 1 && idx === state.reactLastIdx) {
+            idx = (idx + 1) % pool.length;
+          }
         }
         state.reactLastIdx = idx;
         state.reactCurrent = pool[idx];
+        state.reactCurrentDur = (isSeq && state.reactCurrent.seconds) ? state.reactCurrent.seconds : state.reactSpeed;
         state.reactCount += 1;
         state.reactCmdElapsed = 0;
         if (state.reactChime) playChime(state.reactCurrent.kind === "parry" ? 660 : 528, 0.14);
-        speakCallout(state.reactCurrent.speak);
+        speakCallout(state.reactCurrent.speak || state.reactCurrent.cmd);
         const stage = document.getElementById("react-stage");
         if (stage) {
           stage.classList.remove("flash");
@@ -4671,6 +5152,12 @@
         document.getElementById("btn-react-voice").textContent = state.reactVoice ? "Voice: On" : "Voice: Off";
         document.getElementById("btn-react-chime").textContent = state.reactChime ? "Chime: On" : "Chime: Off";
 
+        const customBtn = document.getElementById("btn-rpool-custom");
+        if (customBtn) {
+          customBtn.style.display = state.customDrill ? "inline-flex" : "none";
+          if (state.customDrill) customBtn.textContent = "AI: " + state.customDrill.title.slice(0, 14);
+        }
+
         const startBtn = document.getElementById("btn-react-start");
         const pauseBtn = document.getElementById("btn-react-pause");
         const stopBtn = document.getElementById("btn-react-stop");
@@ -4679,7 +5166,8 @@
           pauseBtn.style.display = "inline-flex";
           pauseBtn.textContent = state.reactPaused ? "Resume" : "Pause";
           stopBtn.style.display = "inline-flex";
-          document.getElementById("react-eyebrow").textContent = state.reactPaused ? "Paused" : "Move Now!";
+          const ey = (state.reactPool === "custom" && state.customDrill) ? state.customDrill.title : "Move Now!";
+          document.getElementById("react-eyebrow").textContent = state.reactPaused ? "Paused" : ey;
           if (state.reactCurrent) {
             elCmd.textContent = state.reactCurrent.cmd;
             document.getElementById("react-hint").textContent = state.reactCurrent.hint;
@@ -4698,7 +5186,8 @@
         document.querySelectorAll("[data-rpool]").forEach(function (b) {
           b.classList.toggle("active", b.dataset.rpool === state.reactPool);
         });
-        const cmdPct = state.reactRunning ? Math.max(0, 1 - state.reactCmdElapsed / state.reactSpeed) : 0;
+        const curDur = state.reactCurrentDur || state.reactSpeed;
+        const cmdPct = state.reactRunning ? Math.max(0, 1 - state.reactCmdElapsed / curDur) : 0;
         const roundPct = state.reactLen > 0 ? Math.max(0, state.reactTimeLeft / state.reactLen) : 1;
         document.getElementById("react-cmd-bar").style.transform = "scaleX(" + cmdPct.toFixed(3) + ")";
         document.getElementById("react-round-bar").style.transform = "scaleX(" + roundPct.toFixed(3) + ")";
@@ -4716,11 +5205,12 @@
             stopReaction(true);
             return;
           }
-          if (state.reactCmdElapsed >= state.reactSpeed) {
+          const curDur = state.reactCurrentDur || state.reactSpeed;
+          if (state.reactCmdElapsed >= curDur) {
             pickReactionCmd();
           } else {
             document.getElementById("react-time-left").textContent = Math.max(0, Math.ceil(state.reactTimeLeft)) + "s";
-            const cmdPct = Math.max(0, 1 - state.reactCmdElapsed / state.reactSpeed);
+            const cmdPct = Math.max(0, 1 - state.reactCmdElapsed / curDur);
             const roundPct = Math.max(0, state.reactTimeLeft / state.reactLen);
             document.getElementById("react-cmd-bar").style.transform = "scaleX(" + cmdPct.toFixed(3) + ")";
             document.getElementById("react-round-bar").style.transform = "scaleX(" + roundPct.toFixed(3) + ")";
@@ -5220,11 +5710,21 @@
           if (window.SSTSnow3D) window.SSTSnow3D.setCameraPreset(preset);
           return;
         }
+        if (target.dataset.dinput) {
+          setDuelInputMode(target.dataset.dinput);
+          return;
+        }
+        if (target.dataset.ddiff) {
+          setDuelHardMode(target.dataset.ddiff === "hard");
+          return;
+        }
+        if (target.dataset.dpaceTier) {
+          setDuelPaceTier(target.dataset.dpaceTier);
+          return;
+        }
         if (target.dataset.dpace) {
-          state.duelPace = Number(target.dataset.dpace);
-          document.querySelectorAll("#duel-pace-tabs .seg-btn").forEach(function (b) {
-            b.classList.toggle("active", b.dataset.dpace === target.dataset.dpace);
-          });
+          const n = Number(target.dataset.dpace);
+          setDuelPaceTier(n >= 3 ? "apprentice" : (n <= 1.6 ? "master" : "scholar"));
           return;
         }
         if (target.dataset.dsens) {
@@ -5233,6 +5733,10 @@
           document.querySelectorAll("#duel-sens-tabs .seg-btn").forEach(function (b) {
             b.classList.toggle("active", b.dataset.dsens === target.dataset.dsens);
           });
+          return;
+        }
+        if (target.dataset.dstep) {
+          submitDuelSidestep(target.dataset.dstep, "button");
           return;
         }
         if (target.dataset.dparry) {
@@ -5509,10 +6013,14 @@
       document.getElementById("levelup-modal").addEventListener("click", function (ev) {
         if (ev.target.id === "levelup-modal") ev.target.classList.remove("open");
       });
+      document.getElementById("posture-modal").addEventListener("click", function (ev) {
+        if (ev.target.id === "posture-modal") stopPostureModal();
+      });
       document.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") {
           closeZoom();
           document.getElementById("levelup-modal").classList.remove("open");
+          stopPostureModal();
           closeCoachDrawer();
           return;
         }
@@ -5522,6 +6030,8 @@
           if (ev.key === "1" || ev.key === "ArrowUp") { ev.preventDefault(); submitDuelParry("high", "key"); }
           else if (ev.key === "2" || ev.key === "ArrowRight") { ev.preventDefault(); submitDuelParry("side", "key"); }
           else if (ev.key === "3" || ev.key === "ArrowDown") { ev.preventDefault(); submitDuelParry("low", "key"); }
+          else if (ev.key === "a" || ev.key === "A" || ev.key === "ArrowLeft") { ev.preventDefault(); submitDuelSidestep("left", "key"); }
+          else if (ev.key === "d" || ev.key === "D") { ev.preventDefault(); submitDuelSidestep("right", "key"); }
         }
       });
 
@@ -6250,42 +6760,73 @@
       const DUEL_MAX_HEARTS = 3;
       const DUEL_ZONES = ["high", "side", "low"];
       const DUEL_LABELS = { high: "HIGH (Ochs)", side: "SIDE (Chest)", low: "LOW (Alber)" };
+      function getDuelRiposteWindow() {
+        return state.duelInput === "camera" ? 1.0 : 0.5;
+      }
       const DUEL_POSES = {
-        playerIdle: { cx: 325, hy: 148, lean: 2, fl: -34, fr: 38, mode: "side", h: [26, -6], swordAng: -0.35, bladeLen: 112, twoHand: true },
-        playerHigh: { cx: 336, hy: 146, lean: 4, fl: -32, fr: 42, mode: "side", h: [24, -76], swordAng: 0.24, bladeLen: 112, twoHand: true },
-        playerSide: { cx: 336, hy: 150, lean: 5, fl: -32, fr: 42, mode: "side", h: [42, -16], swordAng: -1.42, bladeLen: 112, twoHand: true },
-        playerLow:  { cx: 336, hy: 148, lean: 5, fl: -32, fr: 42, mode: "side", h: [36, 4], swordAng: 0.24, bladeLen: 112, twoHand: true },
-        ghostIdle:       { cx: 556, hy: 148, lean: -2, fl: -36, fr: 34, mode: "side", h: [-24, -8], swordAng: -2.65, bladeLen: 112, twoHand: true },
-        ghostWindHigh:   { cx: 552, hy: 146, lean: -3, fl: -36, fr: 34, mode: "side", h: [-12, -80], swordAng: -0.78, bladeLen: 112, twoHand: true },
-        ghostStrikeHigh: { cx: 512, hy: 152, lean: -7, fl: -44, fr: 30, mode: "side", h: [-34, -36], swordAng: -2.42, bladeLen: 112, twoHand: true },
-        ghostWindSide:   { cx: 568, hy: 148, lean: -1, fl: -36, fr: 34, mode: "side", h: [-4, -24], swordAng: 2.95, bladeLen: 112, twoHand: true },
-        ghostStrikeSide: { cx: 536, hy: 150, lean: -6, fl: -44, fr: 30, mode: "side", h: [-40, -34], swordAng: -3.02, bladeLen: 112, twoHand: true },
-        ghostWindLow:    { cx: 562, hy: 150, lean: -2, fl: -36, fr: 34, mode: "side", h: [-22, 10], swordAng: 2.86, bladeLen: 112, twoHand: true },
-        ghostStrikeLow:  { cx: 530, hy: 154, lean: -7, fl: -46, fr: 30, mode: "side", h: [-44, 14], swordAng: -3.02, bladeLen: 112, twoHand: true }
+        playerIdle:       { cx: 325, hy: 148, lean: 2,  fl: -34, fr: 38, mode: "side", h: [26, -6],  swordAng: -0.35, bladeLen: 112, twoHand: true },
+        playerVomTag:     { cx: 322, hy: 148, lean: 1,  fl: -34, fr: 38, mode: "side", h: [14, -72], swordAng: -2.2,  bladeLen: 112, twoHand: true },
+        playerPflug:      { cx: 328, hy: 150, lean: 4,  fl: -34, fr: 40, mode: "side", h: [34, -8],  swordAng: -0.25, bladeLen: 112, twoHand: true },
+        playerHigh:       { cx: 336, hy: 146, lean: 4,  fl: -32, fr: 42, mode: "side", h: [24, -76], swordAng: 0.24,  bladeLen: 112, twoHand: true },
+        playerSide:       { cx: 336, hy: 150, lean: 5,  fl: -32, fr: 42, mode: "side", h: [42, -16], swordAng: -1.42, bladeLen: 112, twoHand: true },
+        playerLow:        { cx: 336, hy: 148, lean: 5,  fl: -32, fr: 42, mode: "side", h: [36, 4],   swordAng: 0.24,  bladeLen: 112, twoHand: true },
+        playerStrikeHigh: { cx: 368, hy: 152, lean: 9,  fl: -40, fr: 54, mode: "side", h: [52, -46], swordAng: 0.38,  bladeLen: 112, twoHand: true },
+        playerStrikeSide: { cx: 372, hy: 154, lean: 10, fl: -42, fr: 56, mode: "side", h: [58, -22], swordAng: -0.02, bladeLen: 112, twoHand: true },
+        playerStrikeLow:  { cx: 368, hy: 156, lean: 9,  fl: -40, fr: 54, mode: "side", h: [52, 8],   swordAng: 0.36,  bladeLen: 112, twoHand: true },
+        playerRecoil:     { cx: 306, hy: 150, lean: -5, fl: -38, fr: 32, mode: "side", h: [14, -20], swordAng: -1.05, bladeLen: 112, twoHand: true },
+
+        ghostIdle:        { cx: 556, hy: 148, lean: -2, fl: -36, fr: 34, mode: "side", h: [-24, -8], swordAng: -2.65, bladeLen: 112, twoHand: true },
+        ghostVomTag:      { cx: 558, hy: 147, lean: -1, fl: -36, fr: 34, mode: "side", h: [-12, -74], swordAng: -0.95, bladeLen: 112, twoHand: true },
+        ghostPflug:       { cx: 552, hy: 150, lean: -4, fl: -38, fr: 34, mode: "side", h: [-34, -8],  swordAng: -2.9,  bladeLen: 112, twoHand: true },
+        ghostAlber:       { cx: 554, hy: 151, lean: -3, fl: -36, fr: 34, mode: "side", h: [-26, 12],  swordAng: 2.65,  bladeLen: 112, twoHand: true },
+        ghostWindHigh:    { cx: 552, hy: 146, lean: -3, fl: -36, fr: 34, mode: "side", h: [-12, -80], swordAng: -0.78, bladeLen: 112, twoHand: true },
+        ghostStrikeHigh:  { cx: 506, hy: 152, lean: -8, fl: -48, fr: 30, mode: "side", h: [-38, -36], swordAng: -2.42, bladeLen: 112, twoHand: true },
+        ghostWindSide:    { cx: 568, hy: 148, lean: -1, fl: -36, fr: 34, mode: "side", h: [-4, -24],  swordAng: 2.95,  bladeLen: 112, twoHand: true },
+        ghostStrikeSide:  { cx: 516, hy: 151, lean: -7, fl: -48, fr: 30, mode: "side", h: [-44, -32], swordAng: -3.02, bladeLen: 112, twoHand: true },
+        ghostWindLow:     { cx: 562, hy: 150, lean: -2, fl: -36, fr: 34, mode: "side", h: [-22, 10],  swordAng: 2.86,  bladeLen: 112, twoHand: true },
+        ghostStrikeLow:   { cx: 512, hy: 154, lean: -8, fl: -50, fr: 30, mode: "side", h: [-46, 14],  swordAng: -3.02, bladeLen: 112, twoHand: true },
+        ghostBlockHigh:   { cx: 544, hy: 147, lean: -3, fl: -38, fr: 34, mode: "side", h: [-26, -74], swordAng: 2.9,   bladeLen: 112, twoHand: true },
+        ghostBlockSide:   { cx: 544, hy: 150, lean: -4, fl: -38, fr: 34, mode: "side", h: [-42, -18], swordAng: -1.65, bladeLen: 112, twoHand: true },
+        ghostBlockLow:    { cx: 544, hy: 149, lean: -4, fl: -38, fr: 34, mode: "side", h: [-36, 4],   swordAng: 2.88,  bladeLen: 112, twoHand: true },
+        ghostRecoil:      { cx: 586, hy: 152, lean: 6,  fl: -32, fr: 38, mode: "side", h: [-14, -18], swordAng: -2.05, bladeLen: 112, twoHand: true }
       };
 
       const duelState = {
         active: false,
         paused: false,
-        phase: "ready", // ready | calibrate | windup | window | clash | miss | victory | defeat
+        phase: "ready", // ready | calibrate | neutral | windup | window | bind | player_init | riposte | clash | miss | victory | defeat
+        turnOwner: "ghost", // ghost | player
         hearts: DUEL_MAX_HEARTS,
         ghostHP: DUEL_GHOST_MAX_HP,
         combo: 0,
         bestRunCombo: 0,
         pendingXP: 0,
         targetZone: "high",
+        feintZone: null,
+        feintActive: false,
+        ghostBladeZone: null, // high | side | low | null
         playerParryPose: "idle",
+        playerStrikePose: "idle",
+        playerLane: 0, // -1 left | 0 center | 1 right
+        ghostLane: 0,  // -1 left | 0 center | 1 right
+        stepTimer: 0,
         phaseTime: 0,
         phaseDur: 2.2,
         flash: null,
         lastZone: "",
+        lastPlayerStrike: "",
+        blockedNotice: false,
         camOn: false,
         camStream: null,
         prevGray: null,
         motionCooldown: 0,
+        stepCooldown: 0,
         motionHigh: 0,
         motionSide: 0,
-        motionLow: 0
+        motionLow: 0,
+        motionLeft: 0,
+        motionRight: 0,
+        exchangeCount: 0
       };
 
       const motionCanvas = document.createElement("canvas");
@@ -6293,12 +6834,12 @@
       motionCanvas.height = 120;
       const motionCtx = motionCanvas.getContext("2d", { willReadFrequently: true });
 
-      function lerpPose(a, b, u) {
+      function lerpPose(a, b, u, extra) {
         const t = easeInOut(Math.max(0, Math.min(1, u)));
         let da = b.swordAng - a.swordAng;
         while (da > Math.PI) da -= Math.PI * 2;
         while (da < -Math.PI) da += Math.PI * 2;
-        return {
+        const out = {
           cx: lerp(a.cx, b.cx, t),
           hy: lerp(a.hy, b.hy, t),
           lean: lerp(a.lean, b.lean, t),
@@ -6310,9 +6851,91 @@
           bladeLen: 112,
           twoHand: true
         };
+        if (extra) {
+          if (typeof extra.latZ === "number") out.latZ = extra.latZ;
+          if (typeof extra.yaw === "number") out.yaw = extra.yaw;
+        }
+        return out;
+      }
+
+      const DUEL_WINDOWS = {
+        buttons: {
+          normal: { apprentice: 2.0, scholar: 1.4, master: 1.0, windup: 0.68 },
+          hard:   { apprentice: 1.4, scholar: 1.0, master: 0.72, windup: 0.56 }
+        },
+        camera: {
+          normal: { apprentice: 4.0, scholar: 3.0, master: 2.2, windup: 0.9 },
+          hard:   { apprentice: 2.8, scholar: 2.1, master: 1.55, windup: 0.72 }
+        }
+      };
+
+      function getDuelTimings(tierOverride) {
+        const inputKey = state.duelInput === "camera" ? "camera" : "buttons";
+        const diffKey = state.duelHard ? "hard" : "normal";
+        const tierKey = ["apprentice", "scholar", "master"].includes(tierOverride || state.duelPaceTier)
+          ? (tierOverride || state.duelPaceTier)
+          : "scholar";
+        const table = DUEL_WINDOWS[inputKey][diffKey];
+        return {
+          window: table[tierKey],
+          windup: table.windup,
+          table: table
+        };
+      }
+
+      function getDuelXPValues() {
+        const mult = state.duelHard ? 1.5 : 1;
+        return {
+          base: Math.round(6 * mult),
+          perfectBase: Math.round(10 * mult),
+          comboStep: Math.round(2 * mult),
+          winBonus: Math.round(20 * mult)
+        };
+      }
+
+      function setDuelPaceTier(tier) {
+        if (!["apprentice", "scholar", "master"].includes(tier)) return;
+        state.duelPaceTier = tier;
+        state.duelPace = getDuelTimings().window;
+        saveDuelPrefs();
+        syncDuelUI();
+      }
+
+      function setDuelHardMode(isHard) {
+        state.duelHard = Boolean(isHard);
+        state.duelPace = getDuelTimings().window;
+        saveDuelPrefs();
+        syncDuelUI();
+        notify(state.duelHard
+          ? "Hard Mode ON: Feints active, no 3D circle or move hints, +50% duel XP!"
+          : "Normal Mode: Honest telegraphs, target circle & open-line cues shown.");
+      }
+
+      async function setDuelInputMode(nextMode) {
+        const mode = nextMode === "camera" ? "camera" : "buttons";
+        state.duelInput = mode;
+        state.duelPace = getDuelTimings().window;
+        saveDuelPrefs();
+        syncDuelUI();
+
+        if (mode === "camera") {
+          if (!duelState.camOn) {
+            await toggleDuelCamera();
+          } else {
+            notify("Camera Mode: " + getDuelTimings().window.toFixed(1) + "s swing window active.");
+          }
+        } else {
+          if (duelState.camOn) stopCameraOnly();
+          syncDuelUI();
+          notify("Buttons / Keys Mode: " + getDuelTimings().window.toFixed(1) + "s reflex window active.");
+        }
       }
 
       function syncDuelUI() {
+        const timings = getDuelTimings();
+        state.duelPace = timings.window;
+        const xpCfg = getDuelXPValues();
+
         const heartsEl = document.getElementById("duel-hearts");
         if (heartsEl) {
           const full = "\u2665 ".repeat(duelState.hearts);
@@ -6343,33 +6966,96 @@
         document.querySelectorAll("#duel-sens-tabs .seg-btn").forEach(function (b) {
           b.classList.toggle("active", b.dataset.dsens === state.duelSens);
         });
-        document.querySelectorAll("#duel-pace-tabs .seg-btn").forEach(function (b) {
-          b.classList.toggle("active", Number(b.dataset.dpace) === state.duelPace);
+        document.querySelectorAll("#duel-input-tabs .seg-btn").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.dinput === state.duelInput);
         });
+        document.querySelectorAll("#duel-diff-tabs .seg-btn").forEach(function (b) {
+          b.classList.toggle("active", (b.dataset.ddiff === "hard") === state.duelHard);
+        });
+        document.querySelectorAll("#duel-pace-tabs .seg-btn").forEach(function (b) {
+          const tier = b.dataset.dpaceTier || "scholar";
+          const labelPrefix = tier === "apprentice" ? "Apprentice " : (tier === "master" ? "Master " : "Scholar ");
+          const sec = timings.table[tier];
+          b.textContent = labelPrefix + (Number.isInteger(sec * 10) ? sec.toFixed(1) : sec.toFixed(2)) + "s";
+          b.classList.toggle("active", tier === state.duelPaceTier);
+        });
+
+        const parryRow = document.getElementById("duel-parry-row");
+        if (parryRow) parryRow.classList.toggle("is-cam-mode", state.duelInput === "camera");
 
         const camBtn = document.getElementById("btn-duel-cam-toggle");
         const placeholder = document.getElementById("duel-cam-placeholder");
         if (camBtn) camBtn.textContent = duelState.camOn ? "Disable Camera" : "Enable Camera";
         if (placeholder) placeholder.classList.toggle("hidden", duelState.camOn);
+        const pTitle = document.getElementById("duel-cam-placeholder-title");
+        const pDesc = document.getElementById("duel-cam-placeholder-desc");
+        const pTip = document.getElementById("duel-cam-placeholder-tip");
+        if (pTitle && pDesc && pTip) {
+          if (state.duelInput === "camera") {
+            pTitle.textContent = "Camera Motion Mode Ready";
+            pDesc.textContent = "Parry incoming swings, lean Left/Right to sidestep, then strike an OPEN zone within 1.0s!";
+            pTip.textContent = state.duelHard
+              ? "Hard Mode: Watch the ghost's blade & feints — 1.0s camera riposte."
+              : "Camera mode gives " + timings.window.toFixed(1) + "s to parry and 1.0s for follow-up strikes.";
+          } else {
+            pTitle.textContent = "Buttons / Keys Mode Active";
+            pDesc.textContent = "Keys 1/2/3 Parry or Strike, and A/D Sidestep Left/Right. Switch to Camera Motion anytime!";
+            pTip.textContent = "Buttons give " + timings.window.toFixed(1) + "s to parry and 0.5s for the follow-up strike.";
+          }
+        }
+
+        const stepL = document.getElementById("btn-step-left");
+        const stepR = document.getElementById("btn-step-right");
+        if (stepL) stepL.classList.toggle("is-stepped", duelState.playerLane < 0);
+        if (stepR) stepR.classList.toggle("is-stepped", duelState.playerLane > 0);
+        const laneReadout = document.getElementById("duel-lane-readout");
+        if (laneReadout) {
+          const pLaneTxt = duelState.playerLane < 0 ? "Left Flank" : (duelState.playerLane > 0 ? "Right Flank" : "Center");
+          const gLaneTxt = duelState.ghostLane < 0 ? "Ghost: Left" : (duelState.ghostLane > 0 ? "Ghost: Right" : "Ghost: Center");
+          const bladeTxt = duelState.phase === "riposte" && duelState.ghostBladeZone && !state.duelHard
+            ? "Blade Blocked: " + duelState.ghostBladeZone.toUpperCase()
+            : gLaneTxt;
+          laneReadout.textContent = "You: " + pLaneTxt + " \u00b7 " + bladeTxt;
+        }
 
         const pill = document.getElementById("duel-status-pill");
         const movePill = document.getElementById("duel-move-pill");
         if (pill) {
           pill.className = "duel-status-pill";
-          if (duelState.phase === "ready") pill.textContent = "READY — PRESS START";
-          else if (duelState.phase === "calibrate") pill.textContent = "STEP BACK — CALIBRATING";
-          else if (duelState.phase === "windup") {
+          if (duelState.phase === "ready") {
+            pill.textContent = state.duelHard ? "HARD MODE — FEINTS & BLADE READ" : "READY — PARRY, SIDESTEP & RIPOSTE";
+          } else if (duelState.phase === "calibrate") {
+            pill.textContent = "STEP BACK — CALIBRATING";
+          } else if (duelState.phase === "neutral") {
+            pill.textContent = "FOOTWORK — WATCH THE GUARD";
+          } else if (duelState.phase === "windup") {
             pill.classList.add("is-attack");
-            pill.textContent = "INCOMING: " + DUEL_LABELS[duelState.targetZone];
+            const showZone = !state.duelHard;
+            pill.textContent = showZone
+              ? ("INCOMING: " + DUEL_LABELS[duelState.targetZone] + " (PARRY OR SIDESTEP)")
+              : "INCOMING — READ BLADE OR SIDESTEP!";
           } else if (duelState.phase === "window") {
             pill.classList.add("is-attack");
-            pill.textContent = "PARRY NOW! " + DUEL_LABELS[duelState.targetZone];
+            pill.textContent = state.duelHard
+              ? "PARRY OR SIDESTEP NOW!"
+              : ("PARRY NOW! " + DUEL_LABELS[duelState.targetZone]);
+          } else if (duelState.phase === "player_init") {
+            pill.classList.add("is-perfect");
+            pill.textContent = "YOUR INITIATIVE — STRIKE ANY LINE FIRST!";
+          } else if (duelState.phase === "riposte") {
+            pill.classList.add("is-perfect");
+            const ripSec = getDuelRiposteWindow().toFixed(1) + "s";
+            pill.textContent = state.duelHard
+              ? ("RIPOSTE (" + ripSec + ")! HIT WHERE GHOST BLADE ISN'T")
+              : ("OPENING (" + ripSec + ")! STRIKE (AVOID " + (duelState.ghostBladeZone ? duelState.ghostBladeZone.toUpperCase() : "BLADE") + ")");
           } else if (duelState.phase === "clash") {
             pill.classList.add(duelState.flash === "perfect" ? "is-perfect" : "is-good");
-            pill.textContent = duelState.flash === "perfect" ? "PERFECT CLASH! +BONUS XP" : "BLOCKED! GHOST HIT";
+            pill.textContent = duelState.blockedNotice
+              ? "HIT THEIR BLADE! PICK AN OPEN ZONE NEXT"
+              : (duelState.flash === "perfect" ? "CLEAN HIT! +BONUS XP" : "OPEN HIT! GHOST DAMAGED");
           } else if (duelState.phase === "miss") {
             pill.classList.add("is-bad");
-            pill.textContent = "MISSED — COMBO & PENDING XP LOST";
+            pill.textContent = "HIT TAKEN — COMBO & PENDING XP LOST";
           } else if (duelState.phase === "victory") {
             pill.classList.add("is-perfect");
             pill.textContent = "VICTORY! XP BANKED";
@@ -6379,39 +7065,133 @@
           }
         }
         if (movePill) {
-          movePill.textContent = duelState.camOn ? "Camera + Keys 1/2/3 Active" : "Buttons / Keys 1, 2, 3";
+          const inLbl = state.duelInput === "camera"
+            ? (duelState.camOn ? "Camera Active" : "Camera Mode")
+            : "Buttons / A-D / 1-3";
+          movePill.textContent = (state.duelHard ? "Hard Mode (Feints) \u00b7 " : "Normal \u00b7 ") + inLbl;
         }
 
+        const metaLine = document.getElementById("duel-mode-meta");
+        if (metaLine) {
+          const modeName = state.duelInput === "camera" ? "Camera Motion" : "Buttons / Keys";
+          const diffName = state.duelHard ? "Hard (Feints + No Cues)" : "Normal";
+          const winFmt = (Number.isInteger(timings.window * 10) ? timings.window.toFixed(1) : timings.window.toFixed(2)) + "s parry";
+          const ripFmt = getDuelRiposteWindow().toFixed(1) + "s 2nd hit";
+          metaLine.textContent = modeName + " \u00b7 " + diffName + " \u00b7 " + winFmt + " \u00b7 " + ripFmt + " \u00b7 +" + xpCfg.base + " XP hit (+" + xpCfg.winBonus + " win)";
+        }
+
+        // Dynamic Parry / Strike button labels & highlights
+        const isDefense = duelState.phase === "windup" || duelState.phase === "window";
+        const isAttack = duelState.phase === "player_init" || duelState.phase === "riposte";
+        const parryText = {
+          high: { def: "High Parry (Ochs)", atk: "Strike High (Vom Tag)", sub: "Key [1] or [\u2191]" },
+          side: { def: "Side Parry (Chest)", atk: "Strike Side (Chest)", sub: "Key [2] or [\u2192]" },
+          low:  { def: "Low Deflect (Alber)", atk: "Strike Low (Alber)", sub: "Key [3] or [\u2193]" }
+        };
         document.querySelectorAll(".duel-parry-btn").forEach(function (btn) {
-          const isTgt = (duelState.phase === "windup" || duelState.phase === "window") && btn.dataset.dparry === duelState.targetZone;
-          btn.classList.toggle("is-target", isTgt);
+          const z = btn.dataset.dparry;
+          const spanEl = btn.querySelector("span");
+          const smallEl = btn.querySelector("small");
+          btn.classList.remove("is-target", "is-open-target", "is-blade-blocked");
+
+          if (isAttack) {
+            const isBlockedLine = duelState.phase === "riposte" && duelState.ghostBladeZone === z;
+            if (!state.duelHard && duelState.phase === "riposte") {
+              if (isBlockedLine) {
+                btn.classList.add("is-blade-blocked");
+                if (spanEl) spanEl.textContent = "Ghost Blade (" + z.toUpperCase() + ")";
+                if (smallEl) smallEl.textContent = "Blocked — pick another!";
+              } else {
+                btn.classList.add("is-open-target");
+                if (spanEl) spanEl.textContent = parryText[z].atk + " (OPEN)";
+                if (smallEl) smallEl.textContent = parryText[z].sub;
+              }
+            } else {
+              if (spanEl) spanEl.textContent = parryText[z].atk;
+              if (smallEl) smallEl.textContent = parryText[z].sub;
+            }
+          } else {
+            if (spanEl) spanEl.textContent = parryText[z].def;
+            if (smallEl) smallEl.textContent = parryText[z].sub;
+            const isTgt = !state.duelHard && isDefense && duelState.targetZone === z;
+            btn.classList.toggle("is-target", isTgt);
+          }
         });
 
         const sum = document.getElementById("duel-summary");
         if (sum) sum.classList.toggle("open", duelState.phase === "victory" || duelState.phase === "defeat");
       }
 
-      function pickNextDuelZone() {
+      function pickNextDuelZone(avoidZone) {
         let z = DUEL_ZONES[Math.floor(Math.random() * DUEL_ZONES.length)];
-        if (z === duelState.lastZone && Math.random() < 0.65) {
+        if (z === (avoidZone || duelState.lastZone) && Math.random() < 0.65) {
           z = DUEL_ZONES[(DUEL_ZONES.indexOf(z) + 1 + Math.floor(Math.random() * 2)) % 3];
         }
         duelState.lastZone = z;
         duelState.targetZone = z;
+        return z;
       }
 
-      function startDuelExchange() {
-        pickNextDuelZone();
+      function pickOtherZone(excludeZone) {
+        const others = DUEL_ZONES.filter(function (z) { return z !== excludeZone; });
+        return others[Math.floor(Math.random() * others.length)];
+      }
+
+      function startDuelExchange(forceGhostAttack) {
+        duelState.exchangeCount += 1;
+        duelState.playerParryPose = "idle";
+        duelState.playerStrikePose = "idle";
+        duelState.flash = null;
+        duelState.blockedNotice = false;
+        duelState.feintActive = false;
+        duelState.feintZone = null;
+
+        // Ghost naturally sidesteps laterally on snow between ~40% of exchanges
+        if (Math.random() < 0.42) {
+          const lanes = [-1, 0, 1].filter(function (l) { return l !== duelState.ghostLane; });
+          duelState.ghostLane = lanes[Math.floor(Math.random() * lanes.length)];
+        } else {
+          duelState.ghostLane = 0;
+        }
+
+        // Roughly 38% of exchanges grant the player first strike initiative (never two identical first beats back-to-back)
+        const givePlayerInit = !forceGhostAttack && duelState.exchangeCount > 1 && Math.random() < 0.38;
+        if (givePlayerInit) {
+          duelState.turnOwner = "player";
+          duelState.ghostBladeZone = null;
+          duelState.phase = "player_init";
+          duelState.phaseTime = 0;
+          duelState.phaseDur = getDuelTimings().window * 1.25;
+          if (state.soundOn) playChime(587, 0.14);
+          notify("Your initiative! Strike first or sidestep!");
+          syncDuelUI();
+          return;
+        }
+
+        duelState.turnOwner = "ghost";
+        duelState.ghostBladeZone = null;
+        const z = pickNextDuelZone();
+
+        // Hard Mode Feints: ~36% chance Ghost winds up in fake zone before snapping into true cut
+        if (state.duelHard && Math.random() < 0.36) {
+          duelState.feintActive = true;
+          duelState.feintZone = pickOtherZone(z);
+        }
+
         duelState.phase = "windup";
         duelState.phaseTime = 0;
-        duelState.phaseDur = 0.72;
-        duelState.playerParryPose = "idle";
-        duelState.flash = null;
-        if (state.soundOn) playChime(duelState.targetZone === "high" ? 660 : (duelState.targetZone === "side" ? 500 : 360), 0.14);
+        duelState.phaseDur = getDuelTimings().windup * (duelState.feintActive ? 1.22 : 1.0);
+        if (state.soundOn) {
+          const pitch = state.duelHard ? 480 : (z === "high" ? 660 : (z === "side" ? 500 : 360));
+          playChime(pitch, 0.14);
+        }
         syncDuelUI();
       }
 
-      function startDuel() {
+      async function startDuel() {
+        if (state.duelInput === "camera" && !duelState.camOn) {
+          await toggleDuelCamera();
+        }
         duelState.active = true;
         duelState.paused = false;
         duelState.hearts = DUEL_MAX_HEARTS;
@@ -6419,9 +7199,15 @@
         duelState.combo = 0;
         duelState.bestRunCombo = 0;
         duelState.pendingXP = 0;
+        duelState.playerLane = 0;
+        duelState.ghostLane = 0;
+        duelState.stepTimer = 0;
+        duelState.exchangeCount = 0;
         duelState.playerParryPose = "idle";
+        duelState.playerStrikePose = "idle";
+        duelState.ghostBladeZone = null;
         duelState.flash = null;
-        if (duelState.camOn) {
+        if (state.duelInput === "camera" && duelState.camOn) {
           duelState.phase = "calibrate";
           duelState.phaseTime = 0;
           duelState.phaseDur = 2.6;
@@ -6429,8 +7215,9 @@
           notify("Hold still a moment while camera calibrates...");
           syncDuelUI();
         } else {
-          startDuelExchange();
+          startDuelExchange(true);
         }
+        requestDuelTaunt("start");
       }
 
       function resetDuelToReady() {
@@ -6441,7 +7228,12 @@
         duelState.ghostHP = DUEL_GHOST_MAX_HP;
         duelState.combo = 0;
         duelState.pendingXP = 0;
+        duelState.playerLane = 0;
+        duelState.ghostLane = 0;
+        duelState.stepTimer = 0;
         duelState.playerParryPose = "idle";
+        duelState.playerStrikePose = "idle";
+        duelState.ghostBladeZone = null;
         duelState.flash = null;
         const fill = document.getElementById("duel-timer-fill");
         if (fill) fill.style.width = "0%";
@@ -6452,23 +7244,29 @@
         duelState.active = false;
         duelState.paused = false;
         duelState.phase = won ? "victory" : "defeat";
+        duelState.ghostBladeZone = null;
+        duelState.playerLane = 0;
+        duelState.ghostLane = 0;
         const titleEl = document.getElementById("duel-sum-title");
         const bodyEl = document.getElementById("duel-sum-body");
         if (won) {
-          const bonus = 40;
+          const xpCfg = getDuelXPValues();
+          const bonus = xpCfg.winBonus;
           const totalBanked = duelState.pendingXP + bonus;
           state.duelWins += 1;
           if (duelState.bestRunCombo > state.duelBestCombo) state.duelBestCombo = duelState.bestRunCombo;
           if (totalBanked > state.duelBestXP) state.duelBestXP = totalBanked;
           persist();
-          addXP(totalBanked, "Shadow Duel Victory!");
-          if (titleEl) titleEl.textContent = "Ghost Defeated!";
-          if (bodyEl) bodyEl.textContent = "You banked +" + totalBanked + " XP permanently (includes +40 win bonus). Best combo this duel: " + duelState.bestRunCombo + "x.";
+          addXP(totalBanked, state.duelHard ? "Hard Shadow Duel Victory!" : "Shadow Duel Victory!");
+          if (titleEl) titleEl.textContent = state.duelHard ? "Hard Mode Victory!" : "Ghost Defeated!";
+          if (bodyEl) bodyEl.textContent = "You banked +" + totalBanked + " XP permanently (includes +" + bonus + (state.duelHard ? " Hard Mode" : "") + " win bonus). Best combo this duel: " + duelState.bestRunCombo + "x.";
           if (state.soundOn) { playChime(523, 0.16); setTimeout(function () { playChime(784, 0.25); }, 130); }
+          requestDuelTaunt("victory");
         } else {
           if (titleEl) titleEl.textContent = "Out of Hearts!";
-          if (bodyEl) bodyEl.textContent = "Any unbanked combo XP was lost. Step back, watch the ghost's wind-up, and strike the rematch!";
+          if (bodyEl) bodyEl.textContent = "Any unbanked combo XP was lost. Parry or sidestep, then strike an open line within " + getDuelRiposteWindow().toFixed(1) + "s!";
           if (state.soundOn) playChime(220, 0.35);
+          requestDuelTaunt("defeat");
         }
         duelState.pendingXP = 0;
         syncDuelUI();
@@ -6479,70 +7277,479 @@
         duelState.combo = 0;
         duelState.pendingXP = 0;
         duelState.flash = "bad";
+        duelState.blockedNotice = false;
         duelState.phase = "miss";
         duelState.phaseTime = 0;
-        duelState.phaseDur = 1.05;
+        duelState.phaseDur = 1.0;
         if (state.soundOn) playChime(190, 0.24);
         notify(reason + " Combo reset & pending XP lost.");
+        setDuelBanterInstant("miss");
+        syncDuelUI();
+      }
+
+      function enterDuelBind(heldZone, bannerTip) {
+        // Immediate riposte window with zero wait lock (0.5s Buttons / 1.0s Camera)
+        let bladeZone = heldZone;
+        if (duelState.turnOwner === "ghost" && Math.random() < 0.35) {
+          bladeZone = pickOtherZone(heldZone);
+        }
+        duelState.phase = "riposte";
+        duelState.phaseTime = 0;
+        duelState.phaseDur = getDuelRiposteWindow();
+        duelState.ghostBladeZone = bladeZone;
+        duelState.flash = "good";
+        duelState.motionCooldown = 0.24;
+        if (window.SSTSnow3D) window.SSTSnow3D.spawnSparksAtMidpoint(1.1);
+        if (state.soundOn) playChime(620, 0.12);
+        if (bannerTip) notify(bannerTip);
+        syncDuelUI();
+      }
+
+      function landOpenStrike(zone, isFlankOrPerfect, source) {
+        duelState.playerStrikePose = zone;
+        duelState.combo += 1;
+        if (duelState.combo > duelState.bestRunCombo) duelState.bestRunCombo = duelState.combo;
+        const xpCfg = getDuelXPValues();
+        const gained = (isFlankOrPerfect ? xpCfg.perfectBase : xpCfg.base) + duelState.combo * xpCfg.comboStep;
+        duelState.pendingXP += gained;
+        duelState.ghostHP = Math.max(0, duelState.ghostHP - 1);
+        duelState.flash = isFlankOrPerfect ? "perfect" : "good";
+        duelState.blockedNotice = false;
+        duelState.phase = "clash";
+        duelState.phaseTime = 0;
+        duelState.phaseDur = 0.78;
+        duelState.motionCooldown = 0.6;
+        if (window.SSTSnow3D) window.SSTSnow3D.spawnSparksAtMidpoint(isFlankOrPerfect ? 1.45 : 1.05);
+        if (state.soundOn) playChime(isFlankOrPerfect ? 920 : 740, 0.14);
+        notify((isFlankOrPerfect ? "Clean Riposte! " : "Open Hit! ") + "+" + gained + " pending XP (" + source + ")");
+        if (duelState.ghostHP === 3) {
+          requestDuelTaunt("half_hp");
+        } else {
+          setDuelBanterInstant(isFlankOrPerfect ? "perfect" : "parry");
+        }
+        syncDuelUI();
+      }
+
+      function submitDuelSidestep(dir, source) {
+        if (!duelState.active || duelState.paused) return;
+        const stepVal = dir === "left" ? -1 : 1;
+        duelState.playerLane = stepVal;
+        duelState.stepTimer = 1.45;
+        duelState.stepCooldown = 0.5;
+        if (state.soundOn) playChime(440, 0.08);
+
+        // Sidestepping an active Ghost swing makes the Ghost whiff and exposes an open flank immediately!
+        if (duelState.phase === "windup" || duelState.phase === "window") {
+          duelState.feintActive = false;
+          duelState.ghostBladeZone = duelState.targetZone;
+          duelState.phase = "riposte";
+          duelState.phaseTime = 0;
+          duelState.phaseDur = getDuelRiposteWindow();
+          duelState.motionCooldown = 0.24;
+          notify("Sidestepped " + dir.toUpperCase() + "! Strike an open line within " + duelState.phaseDur.toFixed(1) + "s! (" + source + ")");
+          syncDuelUI();
+          return;
+        }
+        notify("Sidestepped " + dir.toUpperCase() + "!");
         syncDuelUI();
       }
 
       function submitDuelParry(zone, source) {
         if (!duelState.active || duelState.paused) return;
+
+        // Player-First Initiative Strike!
+        if (duelState.phase === "player_init") {
+          // Ghost can sidestep if repeated or ~22% dynamic footwork
+          const repeated = duelState.lastPlayerStrike === zone && Math.random() < 0.28;
+          duelState.playerStrikePose = zone;
+          duelState.lastPlayerStrike = zone;
+          duelState.motionCooldown = 0.24;
+          if (repeated || Math.random() < 0.22) {
+            const sideLanes = [-1, 1];
+            duelState.ghostLane = sideLanes[Math.floor(Math.random() * sideLanes.length)];
+            duelState.ghostBladeZone = zone;
+            duelState.turnOwner = "ghost";
+            duelState.targetZone = pickOtherZone(zone);
+            duelState.phase = "windup";
+            duelState.phaseTime = 0;
+            duelState.phaseDur = getDuelTimings().windup;
+            if (state.soundOn) playChime(390, 0.12);
+            notify("Ghost sidestepped your " + zone.toUpperCase() + " cut and counters!");
+            syncDuelUI();
+            return;
+          }
+
+          // Ghost tries to deflect/guard: ~45% catches your exact line (immediate riposte), ~55% guards a different line (exposing the other two!)
+          const ghostCatches = Math.random() < 0.45;
+          if (ghostCatches) {
+            duelState.playerParryPose = zone;
+            enterDuelBind(zone, "Ghost parried " + zone.toUpperCase() + "! " + getDuelRiposteWindow().toFixed(1) + "s — strike where their blade isn't!");
+          } else {
+            const ghostGuard = pickOtherZone(zone);
+            duelState.ghostBladeZone = ghostGuard;
+            duelState.phase = "riposte";
+            duelState.phaseTime = 0;
+            duelState.phaseDur = getDuelRiposteWindow();
+            duelState.flash = "good";
+            if (state.soundOn) playChime(690, 0.12);
+            notify("You struck " + zone.toUpperCase() + ", Ghost guarded " + ghostGuard.toUpperCase() + "! Strike open line in " + duelState.phaseDur.toFixed(1) + "s!");
+            syncDuelUI();
+          }
+          return;
+        }
+
+        // Riposte / Open-Line Attack Window!
+        if (duelState.phase === "riposte") {
+          duelState.motionCooldown = 0.28;
+          if (zone === duelState.ghostBladeZone) {
+            // Hit right into where Ghost's blade already is -> sparks & no damage!
+            duelState.playerStrikePose = zone;
+            duelState.blockedNotice = true;
+            duelState.flash = null;
+            if (window.SSTSnow3D) window.SSTSnow3D.spawnSparksAtMidpoint(0.75);
+            if (state.soundOn) playChime(330, 0.12);
+            notify("Blocked — Ghost's blade is at " + zone.toUpperCase() + "! Strike an OPEN line!");
+            syncDuelUI();
+          } else {
+            const isFastOrFlank = duelState.playerLane !== duelState.ghostLane || duelState.phaseTime < duelState.phaseDur * 0.6;
+            landOpenStrike(zone, isFastOrFlank, source);
+          }
+          return;
+        }
+
+        // Defense: Parry Ghost's Incoming Swing!
         if (duelState.phase !== "windup" && duelState.phase !== "window") return;
         duelState.playerParryPose = zone;
 
+        // Hard Mode Feint Trap: reacting early to fake zone before commit flips
+        if (duelState.phase === "windup" && duelState.feintActive) {
+          const u = duelState.phaseTime / Math.max(0.05, duelState.phaseDur);
+          if (u < 0.45 && zone === duelState.feintZone && zone !== duelState.targetZone) {
+            duelState.motionCooldown = 0.75;
+            handleDuelMiss("Baited by Ghost feint (" + duelState.feintZone.toUpperCase() + " -> " + duelState.targetZone.toUpperCase() + ")!");
+            return;
+          }
+        }
+
         if (zone === duelState.targetZone) {
-          const ratio = duelState.phase === "window" ? duelState.phaseTime / Math.max(0.1, duelState.phaseDur) : 0;
-          const isPerfect = duelState.phase === "window" && ratio >= 0.45 && ratio <= 0.96;
-          duelState.combo += 1;
-          if (duelState.combo > duelState.bestRunCombo) duelState.bestRunCombo = duelState.combo;
-          const gained = (isPerfect ? 28 : 18) + duelState.combo * 5;
-          duelState.pendingXP += gained;
-          duelState.ghostHP = Math.max(0, duelState.ghostHP - 1);
-          duelState.flash = isPerfect ? "perfect" : "good";
-          duelState.phase = "clash";
-          duelState.phaseTime = 0;
-          duelState.phaseDur = 0.85;
-          duelState.motionCooldown = 0.85;
-          if (window.SSTSnow3D) window.SSTSnow3D.spawnSparksAtMidpoint(isPerfect ? 1.45 : 1.0);
-          if (state.soundOn) playChime(isPerfect ? 920 : 720, 0.14);
-          notify((isPerfect ? "Perfect Clash! " : "Parried! ") + "+" + gained + " pending XP (" + source + ")");
-          syncDuelUI();
+          // Parry blocks and opens an immediate riposte window (0.5s Buttons / 1.0s Camera)!
+          const ripSec = getDuelRiposteWindow().toFixed(1);
+          enterDuelBind(zone, state.duelHard
+            ? ("Parried! Strike open line in " + ripSec + "s! (" + source + ")")
+            : ("Parried " + zone.toUpperCase() + "! Strike an OPEN line in " + ripSec + "s! (" + source + ")"));
         } else {
-          duelState.motionCooldown = 0.85;
+          duelState.motionCooldown = 0.75;
           handleDuelMiss("Wrong parry (" + zone.toUpperCase() + ")!");
+        }
+      }
+
+      /* Shared Wide-Angle Camera Controller (Zoom Presets, Lens Switcher, Front/Back Flip) */
+      const camCtrl = {
+        facing: "user", // "user" | "environment"
+        zoomTarget: 0.5, // 1 | 0.5 | 0.25 | 0.1
+        deviceId: "",
+        devices: [],
+        supportsZoom: false,
+        minZoom: 1,
+        maxZoom: 1,
+        appliedZoom: 1,
+        activeLabel: "",
+        fovNote: "Default 0.5x wide framing \u00b7 enable camera to detect lenses."
+      };
+
+      function getActiveCameraStream() {
+        return postureStream || duelState.camStream || null;
+      }
+
+      function inferLensSide(label) {
+        const low = String(label || "").toLowerCase();
+        if (/\b(back|rear|environment|world|triple|dual)\b/.test(low)) return "environment";
+        if (/\b(front|user|facetime|truedepth|selfie)\b/.test(low)) return "user";
+        return "";
+      }
+
+      function isUltraWideLabel(label) {
+        return /\b(ultra[\s-]?wide|0\.5x|0\.5|center stage)\b/i.test(String(label || ""));
+      }
+
+      function findWidestDeviceForFacing(facing) {
+        const sideMatches = camCtrl.devices.filter(function (d) {
+          const side = inferLensSide(d.label);
+          return !side || side === facing;
+        });
+        const ultra = sideMatches.find(function (d) { return isUltraWideLabel(d.label); });
+        return ultra ? ultra.deviceId : "";
+      }
+
+      async function refreshCameraDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const all = await navigator.mediaDevices.enumerateDevices();
+          camCtrl.devices = all
+            .filter(function (d) { return d.kind === "videoinput"; })
+            .map(function (d, idx) {
+              return {
+                deviceId: d.deviceId,
+                label: d.label && d.label.trim() ? d.label.trim() : ("Camera " + (idx + 1))
+              };
+            });
+          syncCameraControlsUI();
+        } catch (_err) {
+          /* Ignore enumeration error */
+        }
+      }
+
+      function syncCameraControlsUI() {
+        const isRear = camCtrl.facing === "environment";
+        const isWide = camCtrl.zoomTarget < 1;
+
+        const duelWrap = document.getElementById("duel-cam-view");
+        const postWrap = document.getElementById("posture-preview-wrap");
+        if (duelWrap) {
+          duelWrap.classList.toggle("is-rear", isRear);
+          duelWrap.classList.toggle("is-wide-frame", isWide);
+        }
+        if (postWrap) {
+          postWrap.classList.toggle("is-rear", isRear);
+          postWrap.classList.toggle("is-wide-frame", isWide);
+        }
+
+        const flipTxt = isRear ? "Flip: Back" : "Flip: Front";
+        const dFlip = document.getElementById("btn-duel-cam-flip");
+        const pFlip = document.getElementById("btn-posture-cam-flip");
+        if (dFlip) dFlip.textContent = flipTxt;
+        if (pFlip) pFlip.textContent = flipTxt;
+
+        document.querySelectorAll("[data-camzoom]").forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.dataset.camzoom) === camCtrl.zoomTarget);
+        });
+
+        ["duel-cam-lens", "posture-cam-lens"].forEach(function (selId) {
+          const sel = document.getElementById(selId);
+          if (!sel) return;
+          const prevVal = camCtrl.deviceId || "";
+          let opts = `<option value="">Auto (${isRear ? "Back" : "Front"} Widest)</option>`;
+          camCtrl.devices.forEach(function (d) {
+            opts += `<option value="${escapeHtmlSafe(d.deviceId)}">${escapeHtmlSafe(d.label)}</option>`;
+          });
+          sel.innerHTML = opts;
+          if (prevVal && camCtrl.devices.some(function (d) { return d.deviceId === prevVal; })) {
+            sel.value = prevVal;
+          } else {
+            sel.value = "";
+          }
+        });
+
+        const dNote = document.getElementById("duel-cam-fov-note");
+        const pNote = document.getElementById("posture-cam-fov-note");
+        if (dNote) dNote.textContent = camCtrl.fovNote;
+        if (pNote) pNote.textContent = camCtrl.fovNote;
+      }
+
+      async function applyZoomToTrack(track, targetZoom) {
+        if (!track) return;
+        const settings = typeof track.getSettings === "function" ? track.getSettings() : {};
+        const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+        camCtrl.activeLabel = track.label || "";
+        if (settings.facingMode === "environment" || settings.facingMode === "user") {
+          camCtrl.facing = settings.facingMode;
+        } else {
+          const guessed = inferLensSide(track.label);
+          if (guessed) camCtrl.facing = guessed;
+        }
+
+        const lensTag = camCtrl.activeLabel ? camCtrl.activeLabel : (camCtrl.facing === "environment" ? "Back Camera" : "Front Camera");
+
+        if (caps && caps.zoom && typeof caps.zoom.min === "number" && typeof caps.zoom.max === "number") {
+          camCtrl.supportsZoom = true;
+          camCtrl.minZoom = Number(caps.zoom.min);
+          camCtrl.maxZoom = Number(caps.zoom.max);
+          const clamped = Math.max(camCtrl.minZoom, Math.min(camCtrl.maxZoom, targetZoom));
+          try {
+            await track.applyConstraints({ advanced: [{ zoom: clamped }] });
+          } catch (_e1) {
+            try {
+              await track.applyConstraints({ zoom: clamped });
+            } catch (_e2) {
+              /* Some browsers throw when applying advanced zoom */
+            }
+          }
+          const updatedSettings = typeof track.getSettings === "function" ? track.getSettings() : {};
+          const actual = typeof updatedSettings.zoom === "number" ? updatedSettings.zoom : clamped;
+          camCtrl.appliedZoom = Number(actual.toFixed(2));
+          if (targetZoom < camCtrl.minZoom) {
+            camCtrl.fovNote = lensTag + " \u00b7 widest hardware zoom " + camCtrl.minZoom + "x active (uncropped wide frame).";
+          } else {
+            camCtrl.fovNote = lensTag + " \u00b7 " + camCtrl.appliedZoom + "x zoom active" + (targetZoom < 1 ? " (uncropped)." : ".");
+          }
+        } else {
+          camCtrl.supportsZoom = false;
+          camCtrl.minZoom = 1;
+          camCtrl.maxZoom = 1;
+          camCtrl.appliedZoom = 1;
+          camCtrl.fovNote = lensTag + " \u00b7 full uncropped sensor" + (targetZoom < 1 ? " (lens min 1x; try Flip or Lens menu for 0.5x)." : ".");
+        }
+        syncCameraControlsUI();
+      }
+
+      async function openManagedCameraStream(preferredDeviceId) {
+        const useId = preferredDeviceId !== undefined ? preferredDeviceId : camCtrl.deviceId;
+        const videoConstraints = useId
+          ? { deviceId: { exact: useId }, width: { ideal: 1280 }, height: { ideal: 720 } }
+          : { facingMode: { ideal: camCtrl.facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
+
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
+        } catch (_err) {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: useId ? { deviceId: useId } : { facingMode: camCtrl.facing },
+            audio: false
+          });
+        }
+
+        await refreshCameraDevices();
+        const track = stream.getVideoTracks()[0];
+
+        // If user wants wide (< 1x) and auto mode picked a 1x lens while an ultra-wide lens exists, switch automatically
+        if (camCtrl.zoomTarget < 1 && !useId && track) {
+          const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+          const hasSub1 = caps && caps.zoom && typeof caps.zoom.min === "number" && caps.zoom.min < 1;
+          const ultraId = !hasSub1 ? findWidestDeviceForFacing(camCtrl.facing) : "";
+          const curId = typeof track.getSettings === "function" ? track.getSettings().deviceId : "";
+          if (ultraId && ultraId !== curId) {
+            stream.getTracks().forEach(function (t) { t.stop(); });
+            camCtrl.deviceId = ultraId;
+            return openManagedCameraStream(ultraId);
+          }
+        }
+
+        await applyZoomToTrack(track, camCtrl.zoomTarget);
+        return stream;
+      }
+
+      async function restartActiveCamerasWithSettings() {
+        duelState.prevGray = null;
+        if (duelState.camOn) {
+          if (duelState.camStream) {
+            duelState.camStream.getTracks().forEach(function (t) { t.stop(); });
+          }
+          const stream = await openManagedCameraStream();
+          duelState.camStream = stream;
+          const video = document.getElementById("duel-video");
+          if (video) {
+            video.srcObject = stream;
+            await video.play().catch(function () {});
+          }
+        }
+        if (postureStream) {
+          postureStream.getTracks().forEach(function (t) { t.stop(); });
+          const stream = await openManagedCameraStream();
+          postureStream = stream;
+          const pv = document.getElementById("posture-video");
+          if (pv) {
+            pv.srcObject = stream;
+            await pv.play().catch(function () {});
+          }
+        }
+      }
+
+      async function flipCameraFacing() {
+        camCtrl.facing = camCtrl.facing === "user" ? "environment" : "user";
+        camCtrl.deviceId = "";
+        syncCameraControlsUI();
+        try {
+          await restartActiveCamerasWithSettings();
+          notify("Camera: " + (camCtrl.facing === "environment" ? "Back Camera" : "Front Camera"));
+        } catch (_err) {
+          camCtrl.facing = camCtrl.facing === "user" ? "environment" : "user";
+          syncCameraControlsUI();
+          notify("Could not switch camera on this device.");
+        }
+      }
+
+      async function setCameraZoomPreset(nextZoom) {
+        const z = Number(nextZoom);
+        if (![1, 0.5, 0.25, 0.1].includes(z)) return;
+        camCtrl.zoomTarget = z;
+        syncCameraControlsUI();
+
+        const activeStream = getActiveCameraStream();
+        if (!activeStream) {
+          camCtrl.fovNote = "Zoom preset set to " + z + "x \u00b7 turn on camera to apply.";
+          syncCameraControlsUI();
+          return;
+        }
+        const track = activeStream.getVideoTracks()[0];
+        if (!track) return;
+
+        const caps = typeof track.getCapabilities === "function" ? track.getCapabilities() : {};
+        const hasSub1 = caps && caps.zoom && typeof caps.zoom.min === "number" && caps.zoom.min < 1;
+        if (z < 1 && !hasSub1) {
+          const ultraId = findWidestDeviceForFacing(camCtrl.facing);
+          const curId = typeof track.getSettings === "function" ? track.getSettings().deviceId : "";
+          if (ultraId && ultraId !== curId) {
+            camCtrl.deviceId = ultraId;
+            try {
+              await restartActiveCamerasWithSettings();
+              return;
+            } catch (_err) { /* Fall through to apply on current track */ }
+          }
+        }
+        await applyZoomToTrack(track, z);
+      }
+
+      async function selectCameraLens(nextDeviceId) {
+        camCtrl.deviceId = String(nextDeviceId || "");
+        const picked = camCtrl.devices.find(function (d) { return d.deviceId === camCtrl.deviceId; });
+        if (picked) {
+          const guessedSide = inferLensSide(picked.label);
+          if (guessedSide) camCtrl.facing = guessedSide;
+        }
+        syncCameraControlsUI();
+        if (getActiveCameraStream()) {
+          try {
+            await restartActiveCamerasWithSettings();
+          } catch (_err) {
+            notify("Could not open that camera lens.");
+          }
         }
       }
 
       async function toggleDuelCamera() {
         if (duelState.camOn) {
           stopCameraOnly();
+          state.duelInput = "buttons";
+          saveDuelPrefs();
           syncDuelUI();
           return;
         }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          notify("Camera not supported here — use buttons or keys 1, 2, 3.");
+          state.duelInput = "buttons";
+          saveDuelPrefs();
+          notify("Camera not supported here — switched to Buttons / Keys.");
+          syncDuelUI();
           return;
         }
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 320 }, height: { ideal: 240 } },
-            audio: false
-          });
+          const stream = await openManagedCameraStream();
           duelState.camStream = stream;
           duelState.camOn = true;
           duelState.prevGray = null;
+          state.duelInput = "camera";
+          saveDuelPrefs();
           const video = document.getElementById("duel-video");
           if (video) {
             video.srcObject = stream;
             await video.play().catch(function () {});
           }
-          notify("Local camera enabled! Video never leaves your device.");
+          notify("Camera Motion Mode active (" + getDuelTimings().window.toFixed(1) + "s window) — 100% local.");
           syncDuelUI();
         } catch {
-          notify("Camera access declined — Buttons & keys 1/2/3 are ready!");
           duelState.camOn = false;
+          state.duelInput = "buttons";
+          saveDuelPrefs();
+          notify("Camera access declined — Buttons & keys 1/2/3 are ready!");
           syncDuelUI();
         }
       }
@@ -6573,10 +7780,23 @@
         const overlay = document.getElementById("duel-cam-overlay");
         if (!video || video.readyState < 2) return;
 
-        // Draw mirrored low-res frame
+        // Draw uncropped frame (mirrored only on front camera)
+        const vw = video.videoWidth || 160;
+        const vh = video.videoHeight || 120;
+        const scale = Math.min(160 / vw, 120 / vh);
+        const dw = vw * scale;
+        const dh = vh * scale;
+        const dx = (160 - dw) / 2;
+        const dy = (120 - dh) / 2;
+
+        motionCtx.fillStyle = "#000";
+        motionCtx.fillRect(0, 0, 160, 120);
         motionCtx.save();
-        motionCtx.scale(-1, 1);
-        motionCtx.drawImage(video, -160, 0, 160, 120);
+        if (camCtrl.facing !== "environment") {
+          motionCtx.translate(160, 0);
+          motionCtx.scale(-1, 1);
+        }
+        motionCtx.drawImage(video, dx, dy, dw, dh);
         motionCtx.restore();
 
         const frame = motionCtx.getImageData(0, 0, 160, 120).data;
@@ -6590,6 +7810,8 @@
           let sumH = 0, cntH = 0;
           let sumS = 0, cntS = 0;
           let sumL = 0, cntL = 0;
+          let sumEdgeL = 0, cntEdgeL = 0;
+          let sumEdgeR = 0, cntEdgeR = 0;
           for (let y = 0; y < 120; y++) {
             for (let x = 16; x < 144; x++) {
               const idx = y * 160 + x;
@@ -6597,6 +7819,14 @@
               if (y < 42) { sumH += diff; cntH++; }
               else if (y < 82) { sumS += diff; cntS++; }
               else { sumL += diff; cntL++; }
+            }
+            for (let x = 0; x < 24; x++) {
+              sumEdgeL += Math.abs(gray[y * 160 + x] - duelState.prevGray[y * 160 + x]);
+              cntEdgeL++;
+            }
+            for (let x = 136; x < 160; x++) {
+              sumEdgeR += Math.abs(gray[y * 160 + x] - duelState.prevGray[y * 160 + x]);
+              cntEdgeR++;
             }
           }
           const avgH = sumH / Math.max(1, cntH);
@@ -6606,6 +7836,8 @@
           duelState.motionHigh = lerp(duelState.motionHigh, avgH, 0.35);
           duelState.motionSide = lerp(duelState.motionSide, avgS, 0.35);
           duelState.motionLow  = lerp(duelState.motionLow,  avgL, 0.35);
+          duelState.motionLeft  = lerp(duelState.motionLeft,  sumEdgeL / Math.max(1, cntEdgeL), 0.35);
+          duelState.motionRight = lerp(duelState.motionRight, sumEdgeR / Math.max(1, cntEdgeR), 0.35);
 
           const thresh = state.duelSens === "high" ? 10 : (state.duelSens === "low" ? 24 : 16);
           const mh = document.getElementById("meter-high");
@@ -6616,39 +7848,58 @@
           if (ml) ml.style.width = Math.min(100, (duelState.motionLow  / (thresh * 1.4)) * 100) + "%";
 
           if (duelState.motionCooldown > 0) duelState.motionCooldown -= dt;
-          if (duelState.active && !duelState.paused && (duelState.phase === "windup" || duelState.phase === "window") && duelState.motionCooldown <= 0) {
-            const peaks = [
-              { z: "high", v: duelState.motionHigh },
-              { z: "side", v: duelState.motionSide },
-              { z: "low",  v: duelState.motionLow }
-            ].sort(function (a, b) { return b.v - a.v; });
-            if (peaks[0].v >= thresh && peaks[0].v > peaks[1].v * 1.2) {
-              submitDuelParry(peaks[0].z, "camera");
+          if (duelState.stepCooldown > 0) duelState.stepCooldown -= dt;
+
+          const canCamZone = duelState.phase === "windup" || duelState.phase === "window" || duelState.phase === "player_init" || duelState.phase === "riposte";
+          if (state.duelInput === "camera" && duelState.active && !duelState.paused && canCamZone) {
+            if ((duelState.phase === "windup" || duelState.phase === "window") && duelState.stepCooldown <= 0) {
+              const stepThresh = thresh * 1.35;
+              if (duelState.motionLeft >= stepThresh && duelState.motionLeft > duelState.motionRight * 1.35) {
+                submitDuelSidestep("left", "camera");
+              } else if (duelState.motionRight >= stepThresh && duelState.motionRight > duelState.motionLeft * 1.35) {
+                submitDuelSidestep("right", "camera");
+              }
+            }
+            if (duelState.motionCooldown <= 0 && duelState.phase !== "bind") {
+              const peaks = [
+                { z: "high", v: duelState.motionHigh },
+                { z: "side", v: duelState.motionSide },
+                { z: "low",  v: duelState.motionLow }
+              ].sort(function (a, b) { return b.v - a.v; });
+              if (peaks[0].v >= thresh && peaks[0].v > peaks[1].v * 1.2) {
+                submitDuelParry(peaks[0].z, "camera");
+              }
             }
           }
         }
         duelState.prevGray = gray;
 
-        // Draw 3 translucent zone guides on mirrored overlay
+        // Draw 3 translucent zone guides on overlay (without spoiling targetZone or riposte blocked zone in Hard Mode)
         if (overlay) {
           const octx = overlay.getContext("2d");
           octx.clearRect(0, 0, 320, 240);
           const isIncoming = duelState.active && (duelState.phase === "windup" || duelState.phase === "window");
+          const isRiposte = duelState.active && duelState.phase === "riposte";
           const zones = [
             { id: "high", y: 6, h: 74, lbl: "HIGH (Ochs)", col: "#ffd06a" },
             { id: "side", y: 84, h: 72, lbl: "SIDE (Chest)", col: "#6ac7ff" },
             { id: "low",  y: 160, h: 74, lbl: "LOW (Alber)", col: "#ff835a" }
           ];
           zones.forEach(function (zn) {
-            const active = isIncoming && duelState.targetZone === zn.id;
-            octx.fillStyle = active ? "rgba(231, 169, 59, 0.22)" : "rgba(12, 10, 9, 0.14)";
-            octx.strokeStyle = active ? zn.col : "rgba(255, 255, 255, 0.34)";
-            octx.lineWidth = active ? 3 : 1.5;
+            const activeParry = !state.duelHard && isIncoming && duelState.targetZone === zn.id;
+            const activeOpen = !state.duelHard && isRiposte && duelState.ghostBladeZone !== zn.id;
+            const activeBlocked = !state.duelHard && isRiposte && duelState.ghostBladeZone === zn.id;
+            octx.fillStyle = activeParry
+              ? "rgba(231, 169, 59, 0.22)"
+              : (activeOpen ? "rgba(88, 214, 141, 0.20)" : (activeBlocked ? "rgba(255, 82, 71, 0.14)" : "rgba(12, 10, 9, 0.14)"));
+            octx.strokeStyle = activeParry ? zn.col : (activeOpen ? "#58d68d" : (activeBlocked ? "rgba(255, 82, 71, 0.55)" : "rgba(255, 255, 255, 0.34)"));
+            octx.lineWidth = (activeParry || activeOpen) ? 3 : 1.5;
             octx.fillRect(10, zn.y, 300, zn.h);
             octx.strokeRect(10, zn.y, 300, zn.h);
-            octx.fillStyle = active ? "#fff4d4" : "rgba(255, 255, 255, 0.72)";
+            octx.fillStyle = (activeParry || activeOpen) ? "#fff4d4" : "rgba(255, 255, 255, 0.72)";
             octx.font = "700 12px system-ui, sans-serif";
-            octx.fillText(zn.lbl + (active ? "  ◀ PARRY" : ""), 18, zn.y + 18);
+            const suffix = activeParry ? "  \u25c0 PARRY" : (activeOpen ? "  \u2694 STRIKE" : (activeBlocked ? "  [BLADE]" : ""));
+            octx.fillText(zn.lbl + suffix, 18, zn.y + 18);
           });
         }
       }
@@ -6658,60 +7909,121 @@
         if (!window.SSTSnow3D) return;
         const activeBlade = getEquippedBlade();
 
-        let pPose = DUEL_POSES.playerIdle;
-        let gPose = DUEL_POSES.ghostIdle;
+        if (duelState.active && !duelState.paused && duelState.stepTimer > 0) {
+          duelState.stepTimer -= dt;
+          if (duelState.stepTimer <= 0) {
+            duelState.stepTimer = 0;
+            duelState.playerLane = 0;
+            syncDuelUI();
+          }
+        }
+
+        const pLat = duelState.playerLane * 0.82;
+        const gLat = duelState.ghostLane * 0.82;
+        const pYaw = -duelState.playerLane * 0.24;
+        const gYaw = duelState.ghostLane * 0.24;
+
+        let pPose = Object.assign({}, DUEL_POSES.playerVomTag, { latZ: pLat, yaw: pYaw });
+        let gPose = Object.assign({}, DUEL_POSES.ghostVomTag, { latZ: gLat, yaw: gYaw });
         let glowZone = null;
 
         if (duelState.active && !duelState.paused) {
           duelState.phaseTime += dt;
           const u = Math.min(1, duelState.phaseTime / Math.max(0.05, duelState.phaseDur));
+          const fill = document.getElementById("duel-timer-fill");
 
           if (duelState.phase === "calibrate") {
-            if (duelState.phaseTime >= duelState.phaseDur) startDuelExchange();
+            if (fill) fill.style.width = "0%";
+            if (duelState.phaseTime >= duelState.phaseDur) startDuelExchange(true);
           } else if (duelState.phase === "windup") {
-            const windKey = "ghostWind" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
-            gPose = lerpPose(DUEL_POSES.ghostIdle, DUEL_POSES[windKey], u);
-            glowZone = duelState.targetZone;
+            const trueWindKey = "ghostWind" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
+            if (duelState.feintActive) {
+              const fakeWindKey = "ghostWind" + duelState.feintZone[0].toUpperCase() + duelState.feintZone.slice(1);
+              if (u < 0.45) {
+                gPose = lerpPose(DUEL_POSES.ghostVomTag, DUEL_POSES[fakeWindKey], u / 0.45, { latZ: gLat, yaw: gYaw });
+              } else {
+                gPose = lerpPose(DUEL_POSES[fakeWindKey], DUEL_POSES[trueWindKey], (u - 0.45) / 0.55, { latZ: gLat, yaw: gYaw });
+              }
+            } else {
+              gPose = lerpPose(DUEL_POSES.ghostVomTag, DUEL_POSES[trueWindKey], u, { latZ: gLat, yaw: gYaw });
+            }
+            glowZone = state.duelHard ? null : duelState.targetZone;
+            if (fill) fill.style.width = "100%";
             if (duelState.phaseTime >= duelState.phaseDur) {
+              duelState.feintActive = false;
               duelState.phase = "window";
               duelState.phaseTime = 0;
-              duelState.phaseDur = state.duelPace;
+              duelState.phaseDur = getDuelTimings().window;
               syncDuelUI();
             }
           } else if (duelState.phase === "window") {
             const windKey = "ghostWind" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
             const strKey  = "ghostStrike" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
-            gPose = lerpPose(DUEL_POSES[windKey], DUEL_POSES[strKey], Math.pow(u, 1.35));
-            // Demonstrate correct stance gently on player stickman only after half window? Better: keep ready until player strikes or slightly hint
-            if (u > 0.35) {
+            gPose = lerpPose(DUEL_POSES[windKey], DUEL_POSES[strKey], Math.pow(u, 1.3), { latZ: gLat, yaw: gYaw });
+            if (!state.duelHard && u > 0.35) {
               const pKey = "player" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
-              pPose = lerpPose(DUEL_POSES.playerIdle, DUEL_POSES[pKey], 0.35);
+              pPose = lerpPose(DUEL_POSES.playerPflug, DUEL_POSES[pKey], 0.32, { latZ: pLat, yaw: pYaw });
             }
-            glowZone = duelState.targetZone;
-            const fill = document.getElementById("duel-timer-fill");
+            glowZone = state.duelHard ? null : duelState.targetZone;
             if (fill) fill.style.width = ((1 - u) * 100).toFixed(1) + "%";
             if (duelState.phaseTime >= duelState.phaseDur) {
-              handleDuelMiss("Too slow!");
+              if (duelState.playerLane !== duelState.ghostLane) {
+                duelState.ghostBladeZone = duelState.targetZone;
+                duelState.phase = "riposte";
+                duelState.phaseTime = 0;
+                duelState.phaseDur = getDuelRiposteWindow();
+                notify("Evaded! Strike an open line within " + duelState.phaseDur.toFixed(1) + "s!");
+                syncDuelUI();
+              } else {
+                handleDuelMiss("Too slow!");
+              }
+            }
+          } else if (duelState.phase === "player_init") {
+            pPose = lerpPose(DUEL_POSES.playerVomTag, DUEL_POSES.playerPflug, Math.min(1, u * 2), { latZ: pLat, yaw: pYaw });
+            gPose = lerpPose(DUEL_POSES.ghostPflug, DUEL_POSES.ghostVomTag, Math.sin(u * Math.PI), { latZ: gLat, yaw: gYaw });
+            if (fill) fill.style.width = ((1 - u) * 100).toFixed(1) + "%";
+            if (duelState.phaseTime >= duelState.phaseDur) {
+              notify("Initiative lost — Ghost takes the offensive!");
+              startDuelExchange(true);
+            }
+          } else if (duelState.phase === "riposte") {
+            const bZone = duelState.ghostBladeZone || "side";
+            const gBlockKey = "ghostBlock" + bZone[0].toUpperCase() + bZone.slice(1);
+            const gStrKey = "ghostStrike" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
+            const gStart = duelState.turnOwner === "ghost" ? (DUEL_POSES[gStrKey] || DUEL_POSES.ghostBlockSide) : DUEL_POSES.ghostPflug;
+            const gEnd = DUEL_POSES[gBlockKey] || DUEL_POSES.ghostBlockSide;
+            gPose = lerpPose(gStart, gEnd, Math.min(1, u * 2.4), { latZ: gLat, yaw: gYaw });
+            const pFrom = duelState.playerStrikePose !== "idle"
+              ? (DUEL_POSES["playerStrike" + duelState.playerStrikePose[0].toUpperCase() + duelState.playerStrikePose.slice(1)] || DUEL_POSES.playerRecoil)
+              : (duelState.playerParryPose !== "idle"
+                ? (DUEL_POSES["player" + duelState.playerParryPose[0].toUpperCase() + duelState.playerParryPose.slice(1)] || DUEL_POSES.playerPflug)
+                : DUEL_POSES.playerPflug);
+            pPose = duelState.blockedNotice
+              ? lerpPose(DUEL_POSES.playerRecoil, DUEL_POSES.playerPflug, Math.min(1, u * 2.2), { latZ: pLat, yaw: pYaw })
+              : lerpPose(pFrom, DUEL_POSES.playerPflug, Math.min(1, u * 2.5), { latZ: pLat, yaw: pYaw });
+            if (fill) fill.style.width = ((1 - u) * 100).toFixed(1) + "%";
+            if (duelState.phaseTime >= duelState.phaseDur) {
+              duelState.combo = 0;
+              notify("Too slow on the follow-up — Ghost resets guard!");
+              startDuelExchange(true);
             }
           } else if (duelState.phase === "clash") {
-            const strKey = "ghostStrike" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
-            const pKey = "player" + duelState.playerParryPose[0].toUpperCase() + duelState.playerParryPose.slice(1);
-            pPose = lerpPose(DUEL_POSES.playerIdle, DUEL_POSES[pKey] || DUEL_POSES.playerHigh, u < 0.7 ? 1 : 1 - (u - 0.7) / 0.3);
-            gPose = lerpPose(DUEL_POSES[strKey], DUEL_POSES.ghostIdle, Math.max(0, (u - 0.4) / 0.6));
-            const fill = document.getElementById("duel-timer-fill");
+            const sKey = "playerStrike" + (duelState.playerStrikePose === "idle" ? "High" : duelState.playerStrikePose[0].toUpperCase() + duelState.playerStrikePose.slice(1));
+            pPose = lerpPose(DUEL_POSES[sKey] || DUEL_POSES.playerStrikeHigh, DUEL_POSES.playerVomTag, Math.max(0, (u - 0.35) / 0.65), { latZ: pLat, yaw: pYaw });
+            gPose = lerpPose(DUEL_POSES.ghostRecoil, DUEL_POSES.ghostPflug, Math.max(0, (u - 0.3) / 0.7), { latZ: gLat, yaw: gYaw });
             if (fill) fill.style.width = "0%";
             if (duelState.phaseTime >= duelState.phaseDur) {
               if (duelState.ghostHP <= 0) finishDuel(true);
-              else startDuelExchange();
+              else startDuelExchange(false);
             }
           } else if (duelState.phase === "miss") {
             const strKey = "ghostStrike" + duelState.targetZone[0].toUpperCase() + duelState.targetZone.slice(1);
-            gPose = lerpPose(DUEL_POSES[strKey], DUEL_POSES.ghostIdle, Math.max(0, (u - 0.35) / 0.65));
-            const fill = document.getElementById("duel-timer-fill");
+            gPose = lerpPose(DUEL_POSES[strKey], DUEL_POSES.ghostVomTag, Math.max(0, (u - 0.35) / 0.65), { latZ: gLat, yaw: gYaw });
+            pPose = lerpPose(DUEL_POSES.playerRecoil, DUEL_POSES.playerVomTag, Math.max(0, (u - 0.25) / 0.75), { latZ: pLat, yaw: pYaw });
             if (fill) fill.style.width = "0%";
             if (duelState.phaseTime >= duelState.phaseDur) {
               if (duelState.hearts <= 0) finishDuel(false);
-              else startDuelExchange();
+              else startDuelExchange(false);
             }
           }
         }
@@ -6724,8 +8036,10 @@
           blade: activeBlade,
           duelZoneGlow: glowZone,
           duelFlash: duelState.flash,
-          trailActive: duelState.phase === "clash",
+          bindHold: duelState.phase === "riposte" && duelState.phaseTime < 0.2,
+          trailActive: duelState.phase === "clash" || duelState.phase === "riposte",
           resetTrail: duelState.phase === "ready",
+          addPrint: duelState.active && (duelState.playerLane !== 0) && Math.random() < 0.08,
           dt: dt
         });
       }
@@ -6915,18 +8229,159 @@
       });
 
       /* ---------------------------------------------------------
-         Floating Live AI Sword Coach (POST /api/coach)
+         Floating Live AI Sword Coach (Actions, Custom Drills,
+         Posture Check & Persona / Boss Trash-Talk)
       --------------------------------------------------------- */
-      const COACH_STARTERS = [
-        "Explain Pflug in detail",
-        "How does the Reaction Game work?",
-        "What does each Shadow Duel button do?",
-        "How does Cloud Auto-Save stay signed in?",
-        "Give me a fun 5-min combo"
-      ];
+      const PERSONA_META = {
+        instructor: {
+          title: "Sword Coach",
+          speaker: "Master Instructor",
+          sub: "Calm HEMA master — actions, drills & form checks",
+          placeholder: "Ask, build a drill, or say 'open High Parry'...",
+          starters: [
+            "Open the High Parry video",
+            "Build me a spicy 2-minute footwork drill",
+            "Equip Copper Ember blade",
+            "Start a 5-minute routine",
+            "Explain Pflug in detail"
+          ],
+          banter: {
+            start: ["Steady breathing, soft knees. Read the wind-up.", "Keep your structure tall and meet steel with steel."],
+            parry: ["Clean parry! Keep your edge aligned.", "Solid defense. Now reset your center."],
+            perfect: ["Textbook timing! Beautiful clash!", "Sharp focus—right inside the perfect window!"],
+            miss: ["Reset your eyes to the ghost's shoulders.", "No rush. Watch the wind-up, then commit."],
+            half_hp: ["Halfway there. Stay disciplined and breathe.", "Your rhythm is clicking—keep holding center."],
+            victory: ["Well fenced! Your timing earned that win.", "Excellent round. That XP is yours."],
+            defeat: ["Good effort. Step back, shake out your wrists, and rematch.", "Every swordsman misses a beat—study the angle and return."]
+          }
+        },
+        announcer: {
+          title: "Arena Announcer",
+          speaker: "Arena Announcer",
+          sub: "High-voltage tournament commentary & live actions",
+          placeholder: "Tell the booth what drill or duel to launch...",
+          starters: [
+            "Start a Scholar Shadow Duel!",
+            "Make a fast 60s parry blitz drill",
+            "Switch videos to Top View",
+            "Put me in Guard Quiz mode",
+            "Hype up my current rank!"
+          ],
+          banter: {
+            start: ["LADIES AND GENTLEMEN, IT'S DUEL TIME!", "STEEL IS DRAWN IN THE SNOWY ARENA!"],
+            parry: ["DENIED! The crowd goes WILD!", "BIG BLOCK! Keep that combo burning!"],
+            perfect: ["OHHH! ABSOLUTE PERFECT CLASH!!", "UNBELIEVABLE TIMING! PURE GOLD!"],
+            miss: ["OUCH! The ghost slips right through!", "Combo shattered! Shake it off and answer back!"],
+            half_hp: ["THE GHOST IS DOWN TO HALF HP! MOMENTUM SHIFT!", "THIS ARENA IS ON FIRE RIGHT NOW!"],
+            victory: ["KNOCKOUT VICTORY!! WHAT A PERFORMANCE!!", "CROWN THE CHAMPION! MASSIVE XP BANKED!"],
+            defeat: ["DOWN BUT NOT OUT! RING THE BELL FOR A REMATCH!", "HEARTBREAKER! The crowd wants Round Two!"]
+          }
+        },
+        ghost: {
+          title: "Frost Ghost Rival",
+          speaker: "Frost Ghost Rival",
+          sub: "Dramatic snowy rival who taunts your duels",
+          placeholder: "Challenge me, ask for a drill, or switch views...",
+          starters: [
+            "Fight me in Master Shadow Duel!",
+            "Give me a brutal 90s cut combo drill",
+            "Open Low Deflect video",
+            "What do the Shadow Duel buttons do?",
+            "Switch back to Instructor"
+          ],
+          banter: {
+            start: ["Brave of you to enter my frost, mortal.", "Your hands already tremble. Let us begin."],
+            parry: ["Hmph. Lucky reflex.", "You turned aside winter once. Try again."],
+            perfect: ["Impossible! Sparks warmed my cold steel!", "A dazzling clash... do not get cocky."],
+            miss: ["Too slow! The blizzard claims your combo!", "HA! Your guard opened like thin ice!"],
+            half_hp: ["Enough games. My frost grows sharper!", "You actually cracked my armor... impressive."],
+            victory: ["Curse that bright blade... I shall return.", "You bested the storm today, swordsman."],
+            defeat: ["The snow claims another challenger. Rematch if you dare!", "Still too slow, apprentice. Come back stronger!"]
+          }
+        }
+      };
+
+      const savedPersona = loadJSON("sst_coach_persona", "instructor");
+      let coachPersona = PERSONA_META[savedPersona] ? savedPersona : "instructor";
       let coachMessages = [];
       let coachSending = false;
       let coachLastFailedText = "";
+      let postureStream = null;
+      let postureTargetGuard = "Auto-Detect";
+      let postureTimerId = null;
+
+      function getPersonaMeta() {
+        return PERSONA_META[coachPersona] || PERSONA_META.instructor;
+      }
+
+      function pickBanterLine(eventKey) {
+        const list = getPersonaMeta().banter[eventKey] || getPersonaMeta().banter.start;
+        return list[Math.floor(Math.random() * list.length)];
+      }
+
+      function renderDuelBanter(text) {
+        const box = document.getElementById("duel-banter");
+        const spk = document.getElementById("duel-banter-speaker");
+        const tx = document.getElementById("duel-banter-text");
+        if (!box || !spk || !tx) return;
+        box.classList.toggle("is-ghost", coachPersona === "ghost");
+        box.classList.toggle("is-announcer", coachPersona === "announcer");
+        spk.textContent = getPersonaMeta().speaker;
+        tx.textContent = text;
+      }
+
+      function setDuelBanterInstant(eventKey) {
+        renderDuelBanter(pickBanterLine(eventKey));
+      }
+
+      async function requestDuelTaunt(eventKey) {
+        setDuelBanterInstant(eventKey);
+        try {
+          const rank = getRankForXP(state.xp);
+          const blade = getEquippedBlade();
+          const resp = await fetch("/api/coach/taunt", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              event: eventKey,
+              persona: coachPersona,
+              context: {
+                rank: rank.title,
+                blade: blade.name,
+                duelHearts: duelState.hearts,
+                duelGhostHP: duelState.ghostHP,
+                duelCombo: duelState.combo
+              }
+            })
+          });
+          if (!resp.ok) return;
+          const data = await resp.json().catch(function () { return {}; });
+          if (data && typeof data.line === "string" && data.line.trim()) {
+            renderDuelBanter(data.line.trim());
+          }
+        } catch (_err) {
+          /* Keep instant persona line cleanly if network drops */
+        }
+      }
+
+      function setCoachPersona(nextPersona, announce) {
+        if (!PERSONA_META[nextPersona]) return;
+        coachPersona = nextPersona;
+        saveJSON("sst_coach_persona", coachPersona);
+        const meta = getPersonaMeta();
+        const titleEl = document.getElementById("coach-title");
+        const subEl = document.getElementById("coach-sub");
+        const inpEl = document.getElementById("coach-input");
+        if (titleEl) titleEl.textContent = meta.title;
+        if (subEl) subEl.textContent = meta.sub;
+        if (inpEl) inpEl.placeholder = meta.placeholder;
+        document.querySelectorAll(".coach-persona-btn").forEach(function (b) {
+          b.classList.toggle("active", b.dataset.persona === coachPersona);
+        });
+        setDuelBanterInstant("start");
+        renderCoachMessages();
+        if (announce) notify("Coach voice: " + meta.speaker);
+      }
 
       function escapeHtmlSafe(str) {
         return String(str)
@@ -6957,14 +8412,132 @@
         return out || escaped;
       }
 
+      function launchCustomDrill(drill) {
+        if (!drill || !Array.isArray(drill.callouts) || drill.callouts.length < 2) return;
+        state.customDrill = drill;
+        state.reactPool = "custom";
+        state.reactLen = drill.durationSeconds || 60;
+        state.reactSpeed = drill.paceSeconds || 2.6;
+        state.drillStageMode = "reaction";
+        renderDrills();
+        switchTab("drills");
+        startReaction();
+        closeCoachDrawer();
+        notify("Launched AI Drill: " + drill.title);
+      }
+
+      function executeCoachActions(actions) {
+        const results = [];
+        if (!Array.isArray(actions)) return results;
+        let shouldAutoClose = false;
+
+        actions.forEach(function (act) {
+          if (!act || !act.type) return;
+          if (act.type === "switch_tab" && act.tab) {
+            switchTab(act.tab);
+            results.push({ ok: true, label: act.label || ("Switched to " + act.tab) });
+          } else if (act.type === "open_video" && act.videoId && VIDEOS[act.videoId]) {
+            openVideoDrill(act.videoId);
+            state.videoPlaying = act.play !== false;
+            syncVideoUI();
+            results.push({ ok: true, label: act.label || ("Opened " + VIDEOS[act.videoId].title) });
+          } else if (act.type === "set_video_view" && (act.view === "side" || act.view === "top")) {
+            state.videoCamView = act.view;
+            persist();
+            document.querySelectorAll("[data-campreset]").forEach(function (b) {
+              b.classList.toggle("active", b.dataset.campreset === act.view);
+            });
+            if (window.SSTSnow3D) window.SSTSnow3D.setCameraPreset(act.view);
+            results.push({ ok: true, label: act.label || ("Camera: " + act.view + " view") });
+          } else if (act.type === "start_timer") {
+            if (act.preset === 5 || act.preset === 15) {
+              state.preset = act.preset;
+              state.remaining = phaseSeconds(state.phaseIdx);
+              document.querySelectorAll("[data-preset]").forEach(function (b) {
+                b.classList.toggle("active", Number(b.dataset.preset) === state.preset);
+              });
+            }
+            switchTab("timer");
+            startTimer();
+            renderTimer();
+            results.push({ ok: true, label: act.label || "Started workout timer" });
+          } else if (act.type === "pause_timer") {
+            stopTimer();
+            renderTimerNumbers();
+            updateLiveDock();
+            results.push({ ok: true, label: act.label || "Timer paused" });
+          } else if (act.type === "reset_timer") {
+            stopTimer();
+            state.remaining = phaseSeconds(state.phaseIdx);
+            renderTimer();
+            updateLiveDock();
+            results.push({ ok: true, label: act.label || "Timer reset" });
+          } else if (act.type === "start_duel") {
+            if (typeof act.hard === "boolean") state.duelHard = act.hard;
+            if (act.input === "camera" || act.input === "buttons") state.duelInput = act.input;
+            if (typeof act.pace === "string" && ["apprentice", "scholar", "master"].includes(act.pace)) {
+              state.duelPaceTier = act.pace;
+            } else if (typeof act.pace === "number") {
+              state.duelPaceTier = act.pace >= 3 ? "apprentice" : (act.pace <= 1.6 ? "master" : "scholar");
+            }
+            state.duelPace = getDuelTimings().window;
+            saveDuelPrefs();
+            state.drillStageMode = "duel";
+            renderDrills();
+            switchTab("drills");
+            startDuel();
+            shouldAutoClose = true;
+            results.push({ ok: true, label: act.label || ("Started " + (state.duelHard ? "Hard " : "") + "Shadow Duel") });
+          } else if (act.type === "start_reaction") {
+            if (act.speed) state.reactSpeed = act.speed;
+            if (act.length) state.reactLen = act.length;
+            if (act.pool === "guards" || act.pool === "all") state.reactPool = act.pool;
+            state.drillStageMode = "reaction";
+            renderDrills();
+            switchTab("drills");
+            startReaction();
+            shouldAutoClose = true;
+            results.push({ ok: true, label: act.label || "Started Reaction Game" });
+          } else if (act.type === "equip_blade" && act.bladeId) {
+            const blade = BLADES.find(function (b) { return b.id === act.bladeId; });
+            const myLv = getRankForXP(state.xp).level;
+            if (blade && myLv >= blade.level) {
+              state.equippedBlade = blade.id;
+              persist();
+              renderProgress();
+              videoTrail = [];
+              notify("Equipped " + blade.name + "!");
+              results.push({ ok: true, label: act.label || ("Equipped " + blade.name) });
+            } else if (blade) {
+              notify(blade.name + " unlocks at Lv " + blade.level + "!");
+              results.push({ ok: false, label: blade.name + " locked (Lv " + blade.level + ")" });
+            }
+          } else if (act.type === "set_persona" && act.persona && PERSONA_META[act.persona]) {
+            setCoachPersona(act.persona, true);
+            results.push({ ok: true, label: act.label || ("Voice: " + PERSONA_META[act.persona].speaker) });
+          } else if (act.type === "set_guard_mode" && (act.mode === "viewer" || act.mode === "quiz")) {
+            state.guardMode = act.mode;
+            renderGuards();
+            switchTab("guards");
+            results.push({ ok: true, label: act.label || ("4 Guards: " + act.mode) });
+          }
+        });
+
+        if (shouldAutoClose) {
+          setTimeout(closeCoachDrawer, 650);
+        }
+        return results;
+      }
+
       function renderCoachMessages() {
         const box = document.getElementById("coach-messages");
         if (!box) return;
+        const meta = getPersonaMeta();
         if (coachMessages.length === 0 && !coachSending) {
           box.innerHTML = `<div class="coach-empty">
-            <p>Ask anything about German longsword guards, footwork, parries, soreness, or how to play Shadow Duel &amp; the Reaction Game.</p>
+            <p><strong>${escapeHtmlSafe(meta.speaker)}:</strong> Ask technique questions, tell me to open videos or equip blades, request a custom drill round, or tap &#128247; for a live camera Posture Check!</p>
             <div class="coach-prompts">
-              ${COACH_STARTERS.map(function (q) {
+              ${meta.starters.map(function (q) {
                 return `<button type="button" class="coach-chip" data-coach-chip="${escapeHtmlSafe(q)}">${escapeHtmlSafe(q)}</button>`;
               }).join("")}
             </div>
@@ -6972,15 +8545,55 @@
           return;
         }
         let html = "";
-        coachMessages.forEach(function (m) {
+        coachMessages.forEach(function (m, idx) {
           if (m.role === "user") {
-            html += `<div class="coach-msg user">${escapeHtmlSafe(m.text)}</div>`;
+            if (m.thumb) {
+              html += `<div class="coach-msg user"><div style="display:flex;align-items:center;gap:8px;"><img src="${m.thumb}" alt="Guard snapshot" class="coach-posture-thumb" /><span>${escapeHtmlSafe(m.text)}</span></div></div>`;
+            } else {
+              html += `<div class="coach-msg user">${escapeHtmlSafe(m.text)}</div>`;
+            }
+          } else if (m.posture) {
+            const p = m.posture;
+            html += `<div class="coach-msg assistant">
+              <div class="coach-posture-card">
+                <div class="coach-posture-top">
+                  ${p.thumb ? `<img src="${p.thumb}" alt="Snapshot" class="coach-posture-thumb" />` : ""}
+                  <div>
+                    <div class="coach-posture-score">${p.score > 0 ? p.score + "/10" : "Check Frame"} &middot; ${escapeHtmlSafe(p.detectedGuard)}</div>
+                    <div style="font-size:0.8rem;color:var(--muted);">${escapeHtmlSafe(p.summary)}</div>
+                  </div>
+                </div>
+                <div class="coach-posture-grid">
+                  <div><strong>Blade:</strong> ${escapeHtmlSafe(p.bladeAngle)}</div>
+                  <div><strong>Posture:</strong> ${escapeHtmlSafe(p.shoulders)}</div>
+                  <div><strong>Quick Fix:</strong> ${escapeHtmlSafe(p.quickFix)}</div>
+                </div>
+              </div>
+            </div>`;
           } else {
-            html += `<div class="coach-msg assistant">${formatCoachReply(m.text)}</div>`;
+            let extra = "";
+            if (Array.isArray(m.actionResults) && m.actionResults.length > 0) {
+              extra += `<div class="coach-action-list">${m.actionResults.map(function (ar) {
+                return `<span class="coach-action-chip ${ar.ok ? "" : "is-warn"}">${ar.ok ? "&#10003;" : "!"} ${escapeHtmlSafe(ar.label)}</span>`;
+              }).join("")}</div>`;
+            }
+            if (m.customDrill) {
+              const cd = m.customDrill;
+              extra += `<div class="coach-drill-card">
+                <div class="coach-drill-title">${escapeHtmlSafe(cd.title)}</div>
+                <div class="coach-drill-meta">${cd.durationSeconds}s &middot; ${cd.mode === "sequence" ? "Timed Sequence" : cd.paceSeconds + "s Callouts"} &middot; ${cd.callouts.length} moves</div>
+                <div style="font-size:0.78rem;color:var(--muted);">${escapeHtmlSafe(cd.description)}</div>
+                <ul class="coach-drill-steps">${cd.callouts.slice(0, 4).map(function (c) {
+                  return `<li><strong>${escapeHtmlSafe(c.cmd)}</strong> — ${escapeHtmlSafe(c.hint)}</li>`;
+                }).join("")}${cd.callouts.length > 4 ? `<li>+${cd.callouts.length - 4} more moves...</li>` : ""}</ul>
+                <button type="button" class="btn btn-primary btn-sm" data-launch-drill-idx="${idx}">&#9654; Launch Custom Drill</button>
+              </div>`;
+            }
+            html += `<div class="coach-msg assistant">${formatCoachReply(m.text)}${extra}</div>`;
           }
         });
         if (coachSending) {
-          html += `<div class="coach-msg assistant loading">Sword Coach is thinking...</div>`;
+          html += `<div class="coach-msg assistant loading">${escapeHtmlSafe(meta.speaker)} is thinking...</div>`;
         }
         box.innerHTML = html;
         box.scrollTop = box.scrollHeight;
@@ -7005,6 +8618,14 @@
         if (f) f.setAttribute("aria-expanded", "false");
       }
 
+      function openCoachDrawer() {
+        const d = document.getElementById("coach-drawer");
+        const f = document.getElementById("coach-fab");
+        if (d) d.classList.add("open");
+        if (f) f.setAttribute("aria-expanded", "true");
+        renderCoachMessages();
+      }
+
       async function sendCoachMessage(text) {
         const cleaned = String(text || "").trim();
         if (!cleaned || coachSending) return;
@@ -7020,16 +8641,21 @@
         try {
           const rank = getRankForXP(state.xp);
           const blade = getEquippedBlade();
+          const apiHistory = coachMessages
+            .filter(function (m) { return !m.posture; })
+            .slice(-12)
+            .map(function (m) { return { role: m.role, text: m.text }; });
           const resp = await fetch("/api/coach", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              messages: coachMessages.slice(-12),
+              messages: apiHistory,
               context: {
                 tab: state.activeTab,
                 level: rank.level,
                 rank: rank.title,
                 blade: blade.name,
+                persona: coachPersona,
                 duelWins: state.duelWins
               }
             })
@@ -7038,7 +8664,13 @@
           if (!resp.ok || !data.reply) {
             throw new Error(data.error || "Sword Coach could not answer right now.");
           }
-          coachMessages.push({ role: "assistant", text: data.reply });
+          const actionResults = executeCoachActions(data.actions || []);
+          coachMessages.push({
+            role: "assistant",
+            text: data.reply,
+            actionResults: actionResults,
+            customDrill: data.customDrill || null
+          });
         } catch (err) {
           coachLastFailedText = cleaned;
           coachMessages.pop();
@@ -7048,6 +8680,135 @@
           if (sendBtn) sendBtn.disabled = false;
           renderCoachMessages();
         }
+      }
+
+      /* Camera Snapshot Posture Check Modal */
+      function stopPostureModal() {
+        if (postureTimerId) {
+          clearInterval(postureTimerId);
+          postureTimerId = null;
+        }
+        const cd = document.getElementById("posture-countdown");
+        if (cd) cd.classList.remove("show");
+        if (postureStream) {
+          postureStream.getTracks().forEach(function (t) { t.stop(); });
+          postureStream = null;
+        }
+        const pv = document.getElementById("posture-video");
+        if (pv) pv.srcObject = null;
+        const modal = document.getElementById("posture-modal");
+        if (modal) modal.classList.remove("open");
+      }
+
+      async function openPostureModal() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          notify("Camera not available on this device/browser.");
+          return;
+        }
+        try {
+          const stream = await openManagedCameraStream();
+          postureStream = stream;
+          const pv = document.getElementById("posture-video");
+          if (pv) {
+            pv.srcObject = stream;
+            await pv.play().catch(function () {});
+          }
+          document.getElementById("posture-modal").classList.add("open");
+          syncCameraControlsUI();
+        } catch (_err) {
+          notify("Allow camera permission to use Posture Check.");
+        }
+      }
+
+      async function captureAndAnalyzePosture() {
+        const pv = document.getElementById("posture-video");
+        if (!pv || !pv.videoWidth || coachSending) return;
+        const maxW = 720;
+        const scale = Math.min(1, maxW / pv.videoWidth);
+        const w = Math.max(160, Math.round(pv.videoWidth * scale));
+        const h = Math.max(120, Math.round(pv.videoHeight * scale));
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext("2d");
+        if (camCtrl.facing !== "environment") {
+          ctx.translate(w, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(pv, 0, 0, w, h);
+        const dataUrl = c.toDataURL("image/jpeg", 0.8);
+        stopPostureModal();
+
+        openCoachDrawer();
+        hideCoachError();
+        const labelText = "Check my form (" + postureTargetGuard + ")";
+        coachMessages.push({ role: "user", text: labelText, thumb: dataUrl });
+        coachSending = true;
+        renderCoachMessages();
+        const sendBtn = document.getElementById("coach-send");
+        if (sendBtn) sendBtn.disabled = true;
+
+        try {
+          const resp = await fetch("/api/coach/posture", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              imageBase64: dataUrl,
+              mimeType: "image/jpeg",
+              targetGuard: postureTargetGuard,
+              persona: coachPersona
+            })
+          });
+          const data = await resp.json().catch(function () { return {}; });
+          if (!resp.ok || !data.summary) {
+            throw new Error(data.error || "Posture Check could not analyze that frame.");
+          }
+          coachMessages.push({
+            role: "assistant",
+            text: data.summary,
+            posture: {
+              thumb: dataUrl,
+              detectedGuard: data.detectedGuard || "Unclear",
+              score: Number(data.score || 0),
+              summary: data.summary,
+              bladeAngle: data.bladeAngle || "",
+              shoulders: data.shoulders || "",
+              quickFix: data.quickFix || ""
+            }
+          });
+          if (state.soundOn) playChime(659, 0.16);
+        } catch (err) {
+          coachMessages.pop();
+          showCoachError(err && err.message ? err.message : "Posture Check failed.");
+        } finally {
+          coachSending = false;
+          if (sendBtn) sendBtn.disabled = false;
+          renderCoachMessages();
+        }
+      }
+
+      function startPostureCountdown(seconds) {
+        if (postureTimerId) return;
+        const cd = document.getElementById("posture-countdown");
+        let left = seconds;
+        if (cd) {
+          cd.textContent = String(left);
+          cd.classList.add("show");
+        }
+        if (state.soundOn) playChime(520, 0.08);
+        postureTimerId = setInterval(function () {
+          left -= 1;
+          if (left <= 0) {
+            clearInterval(postureTimerId);
+            postureTimerId = null;
+            if (cd) cd.classList.remove("show");
+            if (state.soundOn) playChime(880, 0.16);
+            captureAndAnalyzePosture();
+          } else {
+            if (cd) cd.textContent = String(left);
+            if (state.soundOn) playChime(520, 0.08);
+          }
+        }, 1000);
       }
 
       document.getElementById("coach-fab").addEventListener("click", function () {
@@ -7069,10 +8830,57 @@
       document.getElementById("coach-retry").addEventListener("click", function () {
         if (coachLastFailedText) sendCoachMessage(coachLastFailedText);
       });
+      document.querySelectorAll(".coach-persona-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setCoachPersona(btn.dataset.persona, true);
+        });
+      });
+      const duelPersonaBtn = document.getElementById("btn-duel-persona-cycle");
+      if (duelPersonaBtn) {
+        duelPersonaBtn.addEventListener("click", function () {
+          const order = ["instructor", "announcer", "ghost"];
+          const next = order[(order.indexOf(coachPersona) + 1) % order.length];
+          setCoachPersona(next, true);
+        });
+      }
       document.getElementById("coach-messages").addEventListener("click", function (ev) {
         const chip = ev.target.closest("[data-coach-chip]");
-        if (chip) sendCoachMessage(chip.dataset.coachChip);
+        if (chip) {
+          sendCoachMessage(chip.dataset.coachChip);
+          return;
+        }
+        const launchBtn = ev.target.closest("[data-launch-drill-idx]");
+        if (launchBtn) {
+          const msg = coachMessages[Number(launchBtn.dataset.launchDrillIdx)];
+          if (msg && msg.customDrill) launchCustomDrill(msg.customDrill);
+        }
       });
+      document.getElementById("coach-camera-btn").addEventListener("click", openPostureModal);
+      document.getElementById("btn-posture-close").addEventListener("click", stopPostureModal);
+      document.getElementById("btn-posture-snap-now").addEventListener("click", captureAndAnalyzePosture);
+      document.getElementById("btn-posture-snap-3").addEventListener("click", function () { startPostureCountdown(3); });
+      document.getElementById("posture-guard-tabs").addEventListener("click", function (ev) {
+        const b = ev.target.closest("[data-pguard]");
+        if (!b) return;
+        postureTargetGuard = b.dataset.pguard;
+        document.querySelectorAll("#posture-guard-tabs .seg-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.dataset.pguard === postureTargetGuard);
+        });
+      });
+      document.getElementById("btn-duel-cam-flip").addEventListener("click", flipCameraFacing);
+      document.getElementById("btn-posture-cam-flip").addEventListener("click", flipCameraFacing);
+      document.querySelectorAll("[data-camzoom]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setCameraZoomPreset(Number(btn.dataset.camzoom));
+        });
+      });
+      document.getElementById("duel-cam-lens").addEventListener("change", function (ev) {
+        selectCameraLens(ev.target.value);
+      });
+      document.getElementById("posture-cam-lens").addEventListener("change", function (ev) {
+        selectCameraLens(ev.target.value);
+      });
+      syncCameraControlsUI();
       document.getElementById("coach-form").addEventListener("submit", function (ev) {
         ev.preventDefault();
         const inp = document.getElementById("coach-input");
@@ -7081,6 +8889,7 @@
         inp.value = "";
         sendCoachMessage(val);
       });
+      setCoachPersona(coachPersona, false);
 
       /* ---------------------------------------------------------
          Cloud Auto-Save & Persistent Google Sign-In UI
