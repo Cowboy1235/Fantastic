@@ -1791,6 +1791,17 @@
       background: linear-gradient(180deg, rgba(231, 169, 59, 0.14), var(--surface-raised));
     }
 
+    .blade-card.is-brisingr {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, rgba(29, 140, 248, 0.12), var(--surface-raised));
+    }
+
+    .blade-card.is-brisingr.equipped {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.24), rgba(14, 30, 52, 0.85));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+    }
+
     .blade-card.locked {
       opacity: 0.62;
     }
@@ -2231,6 +2242,55 @@
         grid-column: 1 / -1;
         order: -1;
       }
+    }
+    .brisingr-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(90deg, rgba(16, 42, 74, 0.65), rgba(20, 28, 42, 0.65));
+    }
+    .brisingr-bar.visible {
+      display: flex;
+    }
+    .btn-brisingr {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #bcecff;
+      background: rgba(29, 140, 248, 0.16);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-brisingr.is-lit {
+      border-color: #38bdf8;
+      color: #0b1826;
+      background: linear-gradient(180deg, #7be3ff, #269dff);
+      font-weight: 800;
+    }
+    .brisingr-surge-status {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #bae6fd;
+      font-variant-numeric: tabular-nums;
+    }
+    .btn-blaze-surge {
+      min-height: 44px;
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #9ddcff;
+      background: rgba(18, 46, 78, 0.65);
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .btn-blaze-surge.is-ready {
+      border-color: #7be3ff;
+      color: #091624;
+      background: linear-gradient(180deg, #b8f2ff, #2ea8ff);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
     }
     #duel-diff-tabs .seg-btn[data-ddiff="hard"].active {
       background: var(--orange);
@@ -3254,6 +3314,7 @@
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
             <div class="segmented" id="video-select-tabs" role="tablist" aria-label="Choose movement video"></div>
             <div class="btn-row">
+              <button type="button" class="btn btn-sm btn-brisingr" id="btn-video-brisingr" style="display: none;">Flame: On [B]</button>
               <button type="button" class="btn btn-sm" id="btn-video-ghost" style="display: none;">Ghost: On</button>
               <div class="segmented" id="video-speed-tabs" role="group" aria-label="Playback speed">
                 <button type="button" class="seg-btn" data-vspeed="0.5">0.5x</button>
@@ -3403,6 +3464,12 @@
             <button type="button" class="btn duel-step-btn" data-dstep="left" id="btn-step-left">&larr; Sidestep Left <small>[A]</small></button>
             <span class="duel-lane-readout" id="duel-lane-readout">Lane: Center &middot; Ghost Blade: Guard</span>
             <button type="button" class="btn duel-step-btn" data-dstep="right" id="btn-step-right">Sidestep Right &rarr; <small>[D]</small></button>
+          </div>
+
+          <div class="brisingr-bar" id="brisingr-duel-bar">
+            <button type="button" class="btn btn-sm btn-brisingr is-lit" id="btn-duel-brisingr-ignite">Brisingr Flame: On [B]</button>
+            <span class="brisingr-surge-status" id="brisingr-surge-status">Blaze Surge: 0 / 2 hits</span>
+            <button type="button" class="btn btn-sm btn-blaze-surge" id="btn-duel-blaze-surge" disabled>Blaze Surge [F]</button>
           </div>
 
           <div class="duel-parry-row" id="duel-parry-row">
@@ -3895,6 +3962,64 @@
         }
       }
 
+      function playBrisingrIgnite(lit) {
+        if (!state.soundOn) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime;
+          const dur = lit ? 0.38 : 0.22;
+
+          // Filtered noise burst for fire whoosh
+          const bufLen = Math.floor(audioCtx.sampleRate * dur);
+          const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.Q.value = lit ? 2.2 : 1.8;
+          filter.frequency.setValueAtTime(lit ? 320 : 1200, now);
+          filter.frequency.exponentialRampToValueAtTime(lit ? 1850 : 240, now + dur);
+
+          const ngain = audioCtx.createGain();
+          ngain.gain.setValueAtTime(0.001, now);
+          ngain.gain.linearRampToValueAtTime(lit ? 0.2 : 0.11, now + 0.03);
+          ngain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          src.connect(filter);
+          filter.connect(ngain);
+          ngain.connect(audioCtx.destination);
+          src.start(now);
+          src.stop(now + dur);
+
+          if (lit) {
+            [587.33, 880].forEach(function (hz, idx) {
+              const osc = audioCtx.createOscillator();
+              const og = audioCtx.createGain();
+              osc.type = "sine";
+              osc.frequency.setValueAtTime(hz, now + idx * 0.04);
+              osc.frequency.exponentialRampToValueAtTime(hz * 1.25, now + 0.3);
+              og.gain.setValueAtTime(0.001, now + idx * 0.04);
+              og.gain.linearRampToValueAtTime(0.06, now + 0.06 + idx * 0.04);
+              og.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+              osc.connect(og);
+              og.connect(audioCtx.destination);
+              osc.start(now + idx * 0.04);
+              osc.stop(now + 0.36);
+            });
+          }
+        } catch (_err) {
+          /* Ignore audio errors when muted or blocked */
+        }
+      }
+
       function playLevelUpFanfare() {
         if (!state.soundOn) return;
         playChime(440, 0.2);
@@ -3944,7 +4069,8 @@
         { id: "emerald-warden", name: "Emerald Warden", level: 5, body: "#3fc47e", edge: "#b9f7d4", hilt: "#236946", grip: "#16422c", trailRgb: "63, 196, 126" },
         { id: "solar-flare", name: "Solar Flare", level: 6, body: "#ff9c4a", edge: "#fff0b3", hilt: "#b8501c", grip: "#66280a", trailRgb: "255, 192, 68" },
         { id: "amethyst-dusk", name: "Amethyst Dusk", level: 7, body: "#b37bff", edge: "#e8d4ff", hilt: "#5b3a8a", grip: "#321f4d", trailRgb: "179, 123, 255" },
-        { id: "dragonfire", name: "Dragonfire", level: 8, body: "#ff4e42", edge: "#ffda7a", hilt: "#8c1d18", grip: "#470e0c", trailRgb: "255, 92, 64" }
+        { id: "dragonfire", name: "Dragonfire", level: 8, body: "#ff4e42", edge: "#ffda7a", hilt: "#8c1d18", grip: "#470e0c", trailRgb: "255, 92, 64" },
+        { id: "brisingr", name: "Brisingr", level: 8, isFlameBlade: true, body: "#1d8cf8", edge: "#e0f7ff", hilt: "#1b4578", grip: "#0f2747", trailRgb: "56, 189, 248" }
       ];
 
       const REACTION_POOL = [
@@ -4422,7 +4548,11 @@
       }
 
       function miniBladeSVG(blade) {
+        const flameLayer = blade.isFlameBlade
+          ? `<path d="M52,13 C72,4 94,10 112,5 C128,9 144,4 166,14 L176,17 L166,20 C144,30 128,25 112,29 C94,24 72,30 52,21 Z" fill="rgba(56, 189, 248, 0.34)" stroke="#7be3ff" stroke-width="0.9"/>`
+          : "";
         return `<svg viewBox="0 0 180 34" aria-hidden="true" style="width:100%;height:28px;display:block;">
+          ${flameLayer}
           <line x1="16" y1="17" x2="48" y2="17" stroke="${blade.grip}" stroke-width="6" stroke-linecap="round"/>
           <circle cx="14" cy="17" r="5" fill="${blade.hilt}" stroke="#0e0c0b" stroke-width="1.5"/>
           <polygon points="50,12 158,13 172,17 158,21 50,22" fill="${blade.body}" stroke="#0e0c0b" stroke-width="1.8" stroke-linejoin="round"/>
@@ -4478,7 +4608,7 @@
         document.getElementById("lu-level").textContent = String(rank.level);
         document.getElementById("levelup-title").textContent = rank.title;
         document.getElementById("lu-desc").textContent = rank.desc;
-        const unlocked = BLADES.find(function (b) { return b.level === rank.level; });
+        const unlocked = BLADES.slice().reverse().find(function (b) { return b.level === rank.level; });
         const box = document.getElementById("lu-blade-box");
         if (unlocked && box) {
           state.pendingUnlockBladeId = unlocked.id;
@@ -4550,12 +4680,15 @@
             const isUnlocked = rank.level >= b.level;
             const isEquipped = activeBlade.id === b.id;
             const card = document.createElement("div");
-            card.className = "blade-card" + (isEquipped ? " equipped" : (isUnlocked ? "" : " locked"));
+            card.className = "blade-card" + (b.isFlameBlade ? " is-brisingr" : "") + (isEquipped ? " equipped" : (isUnlocked ? "" : " locked"));
+            const metaText = b.isFlameBlade
+              ? (isEquipped ? "Equipped \u00b7 Blue Flame" : (isUnlocked ? "Max Rank \u00b7 Blue Flame" : "Max Rank (Lv 8) \u00b7 Blue Flame"))
+              : (isEquipped ? "Equipped" : (isUnlocked ? "Unlocked \u00b7 Lv " + b.level : "Unlocks at Lv " + b.level));
             card.innerHTML = `
               <div class="blade-preview">${miniBladeSVG(b)}</div>
               <div>
                 <div class="blade-name">${b.name}</div>
-                <div class="blade-lvl">${isEquipped ? "Equipped" : (isUnlocked ? "Unlocked · Lv " + b.level : "Unlocks at Lv " + b.level)}</div>
+                <div class="blade-lvl">${metaText}</div>
               </div>
               <button type="button" class="btn btn-sm ${isEquipped ? "btn-primary" : (isUnlocked ? "btn-copper" : "")}" data-equip-blade="${b.id}" ${isUnlocked ? "" : "disabled"}>
                 ${isEquipped ? "Active" : (isUnlocked ? "Equip" : "Locked")}
@@ -4564,6 +4697,7 @@
             armory.appendChild(card);
           });
         }
+        if (typeof syncBrisingrUI === "function") syncBrisingrUI();
 
         // Rank ladder
         const ladder = document.getElementById("rank-ladder");
@@ -5301,6 +5435,7 @@
             : (isReact ? "Voice & chime callouts · move into each guard fast" : "Your uploaded photo & drill sketches · click to zoom"));
         if (isReact) syncReactionUI();
         if (isDuel) syncDuelUI();
+        syncBrisingrUI();
         if (isVideo || isDuel) mountActive3DStage();
 
         const tabs = document.getElementById("drill-diagram-tabs");
@@ -5683,11 +5818,24 @@
           const blade = BLADES.find(function (b) { return b.id === target.dataset.equipBlade; });
           if (blade && getRankForXP(state.xp).level >= blade.level) {
             state.equippedBlade = blade.id;
+            if (blade.isFlameBlade) {
+              duelState.brisingrLit = true;
+              playBrisingrIgnite(true);
+              if (window.SSTSnow3D) window.SSTSnow3D.triggerFlameBurst(1.3);
+            }
             persist();
             renderProgress();
             videoTrail = [];
-            notify("Equipped " + blade.name + " blade!");
+            notify(blade.isFlameBlade ? "Brisingr ignited in blue flame!" : ("Equipped " + blade.name + " blade!"));
           }
+          return;
+        }
+        if (target.id === "btn-video-brisingr" || target.id === "btn-duel-brisingr-ignite") {
+          toggleBrisingrFlame();
+          return;
+        }
+        if (target.id === "btn-duel-blaze-surge") {
+          triggerBlazeSurge();
           return;
         }
 
@@ -5961,6 +6109,11 @@
         if (target.id === "lu-equip-blade") {
           if (state.pendingUnlockBladeId) {
             state.equippedBlade = state.pendingUnlockBladeId;
+            if (state.pendingUnlockBladeId === "brisingr") {
+              duelState.brisingrLit = true;
+              playBrisingrIgnite(true);
+              if (window.SSTSnow3D) window.SSTSnow3D.triggerFlameBurst(1.3);
+            }
             persist();
             videoTrail = [];
             renderProgress();
@@ -6024,6 +6177,14 @@
           closeCoachDrawer();
           return;
         }
+        if (state.activeTab === "drills" && (ev.key === "b" || ev.key === "B")) {
+          const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
+          if (tag !== "input" && tag !== "textarea" && isBrisingrEquipped()) {
+            ev.preventDefault();
+            toggleBrisingrFlame();
+            return;
+          }
+        }
         if (state.activeTab === "drills" && state.drillStageMode === "duel" && duelState && duelState.active && !duelState.paused) {
           const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : "";
           if (tag === "input" || tag === "textarea") return;
@@ -6032,6 +6193,7 @@
           else if (ev.key === "3" || ev.key === "ArrowDown") { ev.preventDefault(); submitDuelParry("low", "key"); }
           else if (ev.key === "a" || ev.key === "A" || ev.key === "ArrowLeft") { ev.preventDefault(); submitDuelSidestep("left", "key"); }
           else if (ev.key === "d" || ev.key === "D") { ev.preventDefault(); submitDuelSidestep("right", "key"); }
+          else if (ev.key === "f" || ev.key === "F") { ev.preventDefault(); triggerBlazeSurge(); }
         }
       });
 
@@ -6826,8 +6988,92 @@
         motionLow: 0,
         motionLeft: 0,
         motionRight: 0,
-        exchangeCount: 0
+        exchangeCount: 0,
+        brisingrLit: true,
+        brisingrSurge: 0
       };
+
+      function isBrisingrEquipped() {
+        return getEquippedBlade().id === "brisingr";
+      }
+
+      function isBrisingrLit() {
+        return isBrisingrEquipped() && duelState.brisingrLit;
+      }
+
+      function syncBrisingrUI() {
+        const eq = isBrisingrEquipped();
+        const lit = isBrisingrLit();
+        const vBtn = document.getElementById("btn-video-brisingr");
+        if (vBtn) {
+          vBtn.style.display = eq ? "inline-flex" : "none";
+          vBtn.classList.toggle("is-lit", lit);
+          vBtn.textContent = lit ? "Brisingr Flame: On [B]" : "Ignite Brisingr [B]";
+        }
+
+        const bar = document.getElementById("brisingr-duel-bar");
+        if (bar) bar.classList.toggle("visible", eq);
+        const dIgnite = document.getElementById("btn-duel-brisingr-ignite");
+        if (dIgnite) {
+          dIgnite.classList.toggle("is-lit", lit);
+          dIgnite.textContent = lit ? "Brisingr Flame: On [B]" : "Ignite Brisingr [B]";
+        }
+        const statusEl = document.getElementById("brisingr-surge-status");
+        const surgeBtn = document.getElementById("btn-duel-blaze-surge");
+        const ready = eq && lit && duelState.active && !duelState.paused && duelState.brisingrSurge >= 2;
+        if (statusEl) {
+          if (!lit) statusEl.textContent = "Ignite Brisingr [B] to charge Blaze Surge";
+          else if (duelState.brisingrSurge >= 2) statusEl.textContent = "Blaze Surge: READY! (2 HP Guard-Break)";
+          else statusEl.textContent = "Blaze Surge: " + duelState.brisingrSurge + " / 2 hits";
+        }
+        if (surgeBtn) {
+          surgeBtn.disabled = !ready;
+          surgeBtn.classList.toggle("is-ready", ready);
+        }
+      }
+
+      function toggleBrisingrFlame() {
+        if (!isBrisingrEquipped()) return;
+        duelState.brisingrLit = !duelState.brisingrLit;
+        playBrisingrIgnite(duelState.brisingrLit);
+        if (duelState.brisingrLit && window.SSTSnow3D) {
+          window.SSTSnow3D.triggerFlameBurst(1.35);
+        }
+        syncBrisingrUI();
+        notify(duelState.brisingrLit ? "Brisingr blazes in sapphire flame!" : "Brisingr flame extinguished.");
+      }
+
+      function triggerBlazeSurge() {
+        if (!isBrisingrLit() || !duelState.active || duelState.paused) return;
+        if (duelState.brisingrSurge < 2) {
+          notify("Charge Blaze Surge with " + (2 - duelState.brisingrSurge) + " more open hit!");
+          return;
+        }
+        duelState.brisingrSurge = 0;
+        duelState.feintActive = false;
+        duelState.blockedNotice = false;
+        duelState.playerStrikePose = "side";
+        duelState.combo += 1;
+        if (duelState.combo > duelState.bestRunCombo) duelState.bestRunCombo = duelState.combo;
+        const xpCfg = getDuelXPValues();
+        const gained = xpCfg.perfectBase + 8 + duelState.combo * xpCfg.comboStep;
+        duelState.pendingXP += gained;
+        duelState.ghostHP = Math.max(0, duelState.ghostHP - 2);
+        duelState.flash = "perfect";
+        duelState.phase = "clash";
+        duelState.phaseTime = 0;
+        duelState.phaseDur = 0.88;
+        duelState.motionCooldown = 0.65;
+        playBrisingrIgnite(true);
+        if (window.SSTSnow3D) {
+          window.SSTSnow3D.spawnSparksAtMidpoint(1.6);
+          window.SSTSnow3D.triggerFlameBurst(1.7);
+        }
+        notify("BLAZE SURGE! Guard shattered for 2 Ghost HP! +" + gained + " pending XP!");
+        if (duelState.ghostHP <= 3 && duelState.ghostHP > 0) requestDuelTaunt("half_hp");
+        else setDuelBanterInstant("perfect");
+        syncDuelUI();
+      }
 
       const motionCanvas = document.createElement("canvas");
       motionCanvas.width = 160;
@@ -7120,6 +7366,7 @@
 
         const sum = document.getElementById("duel-summary");
         if (sum) sum.classList.toggle("open", duelState.phase === "victory" || duelState.phase === "defeat");
+        syncBrisingrUI();
       }
 
       function pickNextDuelZone(avoidZone) {
@@ -7207,6 +7454,7 @@
         duelState.playerStrikePose = "idle";
         duelState.ghostBladeZone = null;
         duelState.flash = null;
+        duelState.brisingrSurge = 0;
         if (state.duelInput === "camera" && duelState.camOn) {
           duelState.phase = "calibrate";
           duelState.phaseTime = 0;
@@ -7235,6 +7483,7 @@
         duelState.playerStrikePose = "idle";
         duelState.ghostBladeZone = null;
         duelState.flash = null;
+        duelState.brisingrSurge = 0;
         const fill = document.getElementById("duel-timer-fill");
         if (fill) fill.style.width = "0%";
         syncDuelUI();
@@ -7309,6 +7558,9 @@
         duelState.playerStrikePose = zone;
         duelState.combo += 1;
         if (duelState.combo > duelState.bestRunCombo) duelState.bestRunCombo = duelState.combo;
+        if (isBrisingrLit() && duelState.brisingrSurge < 2) {
+          duelState.brisingrSurge += 1;
+        }
         const xpCfg = getDuelXPValues();
         const gained = (isFlankOrPerfect ? xpCfg.perfectBase : xpCfg.base) + duelState.combo * xpCfg.comboStep;
         duelState.pendingXP += gained;
@@ -8037,6 +8289,7 @@
           duelZoneGlow: glowZone,
           duelFlash: duelState.flash,
           bindHold: duelState.phase === "riposte" && duelState.phaseTime < 0.2,
+          flameLit: isBrisingrLit(),
           trailActive: duelState.phase === "clash" || duelState.phase === "riposte",
           resetTrail: duelState.phase === "ready",
           addPrint: duelState.active && (duelState.playerLane !== 0) && Math.random() < 0.08,
@@ -8098,6 +8351,7 @@
         if (scrub) scrub.value = String(Math.round((state.videoTime / vid.duration) * 1000));
         const readout = document.getElementById("video-time-readout");
         if (readout) readout.textContent = state.videoTime.toFixed(1) + "s / " + vid.duration.toFixed(1) + "s";
+        syncBrisingrUI();
       }
 
       function selectVideo(id, shouldPlay) {
@@ -8119,6 +8373,7 @@
             ghostPose: vid.ghostKeys ? getGhostPose(vid, 0) : null,
             showGhost: Boolean(vid.ghostKeys && state.showGhost),
             blade: getEquippedBlade(),
+            flameLit: isBrisingrLit(),
             resetTrail: true,
             clearPrints: true,
             dt: 0.016
@@ -8200,6 +8455,7 @@
                 ghostPose: gPose,
                 showGhost: Boolean(gPose && state.showGhost),
                 blade: getEquippedBlade(),
+                flameLit: isBrisingrLit(),
                 arrow: pose.arrow || "",
                 marker: Boolean(pose.marker),
                 fig8: vid.procedural === "fig8",
@@ -8503,6 +8759,11 @@
             const myLv = getRankForXP(state.xp).level;
             if (blade && myLv >= blade.level) {
               state.equippedBlade = blade.id;
+              if (blade.isFlameBlade) {
+                duelState.brisingrLit = true;
+                playBrisingrIgnite(true);
+                if (window.SSTSnow3D) window.SSTSnow3D.triggerFlameBurst(1.3);
+              }
               persist();
               renderProgress();
               videoTrail = [];

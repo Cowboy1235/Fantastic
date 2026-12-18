@@ -11,6 +11,7 @@ export interface BladeSkin {
   hilt: string;
   grip: string;
   trailRgb: string;
+  isFlameBlade?: boolean;
 }
 
 export interface FighterPose2D {
@@ -48,6 +49,7 @@ export interface RenderFramePayload {
   duelZoneGlow?: 'high' | 'side' | 'low' | null;
   duelFlash?: 'good' | 'perfect' | 'bad' | null;
   bindHold?: boolean;
+  flameLit?: boolean;
   trailActive?: boolean;
   resetTrail?: boolean;
   clearPrints?: boolean;
@@ -83,6 +85,8 @@ interface Fighter3D {
   swordGroup: THREE.Group;
   bladeMesh: THREE.Mesh;
   bladeEdge: THREE.Mesh;
+  flameInnerMesh?: THREE.Mesh;
+  flameOuterMesh?: THREE.Mesh;
   crossguard: THREE.Mesh;
   pommel: THREE.Mesh;
   grip: THREE.Mesh;
@@ -118,6 +122,7 @@ const GROUND_Y_2D = 306;
 const CENTER_X_2D = 420;
 const TRAIL_MAX = 22;
 const SPARK_MAX = 48;
+const FLAME_MAX = 34;
 
 const PRESETS: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
   side: { pos: [0.05, 1.62, 6.7], target: [0.05, 1.28, 0] },
@@ -273,6 +278,13 @@ class SnowArena3D {
   private sparkMeshes: THREE.Mesh[] = [];
   private sparks: Spark[] = [];
 
+  private flamesGroup!: THREE.Group;
+  private flameMeshes: THREE.Mesh[] = [];
+  private flameEmbers: Spark[] = [];
+  private flameSpawnAcc = 0;
+  private flameLight!: THREE.PointLight;
+  private isFlameActive = false;
+
   private arrowGroup!: THREE.Group;
   private lungeMarkerGroup!: THREE.Group;
   private fig8Line!: THREE.LineLoop;
@@ -414,6 +426,11 @@ class SnowArena3D {
     flash.position.set(0.2, 1.8, 0.5);
     scene.add(flash);
     this.flashLight = flash;
+
+    const flameGlow = new THREE.PointLight(0x38bdf8, 0, 6.5, 2);
+    flameGlow.position.set(0.0, 1.5, 0.3);
+    scene.add(flameGlow);
+    this.flameLight = flameGlow;
 
     void renderer;
   }
@@ -582,6 +599,33 @@ class SnowArena3D {
       });
     }
     scene.add(this.sparksGroup);
+
+    // Brisingr rising blue flame embers pool
+    this.flamesGroup = new THREE.Group();
+    const emberGeo = new THREE.OctahedronGeometry(0.044, 0);
+    for (let i = 0; i < FLAME_MAX; i++) {
+      const col = i % 3 === 0 ? 0xe0f7ff : (i % 2 === 0 ? 0x38bdf8 : 0x1570ef);
+      const fm = new THREE.MeshBasicMaterial({
+        color: col,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const mesh = new THREE.Mesh(emberGeo, fm);
+      mesh.visible = false;
+      this.flamesGroup.add(mesh);
+      this.flameMeshes.push(mesh);
+      this.flameEmbers.push({
+        active: false,
+        pos: new THREE.Vector3(),
+        vel: new THREE.Vector3(),
+        life: 0,
+        maxLife: 0.55,
+        scale: 1,
+      });
+    }
+    scene.add(this.flamesGroup);
 
     // Boot print decals
     this.printsGroup = new THREE.Group();
@@ -771,6 +815,37 @@ class SnowArena3D {
     const bladeEdge = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.012, 0.036), edgeMat);
     bladeEdge.position.set(0.44, 0, 0);
 
+    let flameInnerMesh: THREE.Mesh | undefined;
+    let flameOuterMesh: THREE.Mesh | undefined;
+    if (!isGhost) {
+      const auraGeo = makeBladeGeometry();
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0x7be3ff,
+        transparent: true,
+        opacity: 0.52,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const outerMat = new THREE.MeshBasicMaterial({
+        color: 0x1d8cf8,
+        transparent: true,
+        opacity: 0.3,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      flameInnerMesh = new THREE.Mesh(auraGeo, innerMat);
+      flameInnerMesh.position.set(0.01, 0, 0);
+      flameInnerMesh.visible = false;
+
+      flameOuterMesh = new THREE.Mesh(auraGeo, outerMat);
+      flameOuterMesh.position.set(0.0, 0, 0);
+      flameOuterMesh.visible = false;
+
+      swordGroup.add(flameInnerMesh, flameOuterMesh);
+    }
+
     swordGroup.add(grip, pommel, crossguard, bladeMesh, bladeEdge);
 
     // Soft grounded contact shadow blob
@@ -802,7 +877,7 @@ class SnowArena3D {
       root, head, visor, neck, torso, pelvis,
       armLUpper, armLLower, armRUpper, armRLower,
       legLUpper, legLLower, legRUpper, legRLower,
-      bootL, bootR, swordGroup, bladeMesh, bladeEdge, crossguard, pommel, grip,
+      bootL, bootR, swordGroup, bladeMesh, bladeEdge, flameInnerMesh, flameOuterMesh, crossguard, pommel, grip,
       handL, handR, contactShadow,
       bladeMat, edgeMat, hiltMat, gripMat, bodyMat, accentMat,
       handPosWorld: new THREE.Vector3(),
@@ -932,6 +1007,11 @@ class SnowArena3D {
     f.bladeMesh.scale.set(bladeMeters, 1, 1);
     f.bladeEdge.scale.set(bladeMeters, 1, 1);
     f.bladeEdge.position.set(bladeMeters * 0.44, 0, 0);
+    if (f.flameInnerMesh && f.flameOuterMesh) {
+      const pulse = 1 + Math.sin(performance.now() * 0.019) * 0.14;
+      f.flameInnerMesh.scale.set(bladeMeters * 1.03, 1.48 * pulse, 2.0 * pulse);
+      f.flameOuterMesh.scale.set(bladeMeters * 1.07, 2.15 * pulse, 2.9 * pulse);
+    }
 
     // Record exact world blade endpoints for clash spark intersection
     const rootZ = f.root.position.z;
@@ -945,13 +1025,31 @@ class SnowArena3D {
     f.contactShadow.position.set(worldX(pose.cx), 0.012, 0);
   }
 
-  private updateBladeSkin(blade: BladeSkin): void {
-    if (this.currentBladeId === blade.id) return;
+  private updateBladeSkin(blade: BladeSkin, flameLit: boolean): void {
+    const wantFlame = Boolean((blade.isFlameBlade || blade.id === 'brisingr') && flameLit);
+    if (this.currentBladeId === blade.id && this.isFlameActive === wantFlame) return;
     this.currentBladeId = blade.id;
+    this.isFlameActive = wantFlame;
     this.player.bladeMat.color.set(blade.body);
     this.player.edgeMat.color.set(blade.edge);
     this.player.hiltMat.color.set(blade.hilt);
     this.player.gripMat.color.set(blade.grip);
+
+    if (wantFlame) {
+      this.player.bladeMat.emissive.setHex(0x0c63c4);
+      this.player.bladeMat.emissiveIntensity = 0.72;
+      this.player.edgeMat.emissive.setHex(0x52d6ff);
+      this.player.edgeMat.emissiveIntensity = 1.05;
+    } else {
+      this.player.bladeMat.emissive.setHex(0x1a0e02);
+      this.player.bladeMat.emissiveIntensity = 0.1;
+      this.player.edgeMat.emissive.setHex(0x3d2406);
+      this.player.edgeMat.emissiveIntensity = 0.2;
+    }
+
+    if (this.player.flameInnerMesh) this.player.flameInnerMesh.visible = wantFlame;
+    if (this.player.flameOuterMesh) this.player.flameOuterMesh.visible = wantFlame;
+
     const rgb = blade.trailRgb.split(',').map((s) => Number(s.trim()) / 255);
     if (rgb.length === 3 && rgb.every((n) => Number.isFinite(n))) {
       this.trailMat.color.setRGB(rgb[0], rgb[1], rgb[2]);
@@ -1018,10 +1116,11 @@ class SnowArena3D {
 
     const cz = (p1.z + p2.z + g1.z + g2.z) * 0.25;
     this.flashLight.position.set(cx, cy, cz + 0.45);
+    this.flashLight.color.setHex(this.isFlameActive ? 0x38bdf8 : 0xffb55a);
     this.flashIntensity = 4.2 * intensity;
 
     let spawned = 0;
-    const target = Math.min(26, Math.round(18 * intensity));
+    const target = Math.min(28, Math.round(18 * intensity));
     for (let i = 0; i < this.sparks.length && spawned < target; i++) {
       const sp = this.sparks[i];
       if (sp.active) continue;
@@ -1033,6 +1132,44 @@ class SnowArena3D {
       sp.maxLife = 0.25 + Math.random() * 0.32;
       sp.life = sp.maxLife;
       sp.scale = 0.65 + Math.random() * 0.9;
+      const sm = this.sparkMeshes[i].material as THREE.MeshBasicMaterial;
+      sm.color.setHex(this.isFlameActive ? (i % 2 === 0 ? 0xe0f7ff : 0x22b8ff) : (i % 3 === 0 ? 0xfff3c4 : 0xff9b3e));
+      spawned++;
+    }
+  }
+
+  public triggerFlameBurst(intensity = 1.2): void {
+    if (!this.scene) return;
+    const h = this.player.handPosWorld;
+    const tip = this.player.tipPosWorld;
+    const mx = (h.x + tip.x) * 0.5;
+    const my = (h.y + tip.y) * 0.5;
+    const mz = (h.z + tip.z) * 0.5;
+
+    this.flashLight.position.set(mx, my, mz + 0.35);
+    this.flashLight.color.setHex(0x38bdf8);
+    this.flashIntensity = 5.4 * intensity;
+
+    let spawned = 0;
+    const count = Math.min(26, Math.round(18 * intensity));
+    for (let i = 0; i < this.flameEmbers.length && spawned < count; i++) {
+      const em = this.flameEmbers[i];
+      if (em.active) continue;
+      const u = Math.random();
+      em.active = true;
+      em.pos.set(
+        h.x + (tip.x - h.x) * u,
+        h.y + (tip.y - h.y) * u,
+        h.z + (tip.z - h.z) * u
+      );
+      em.vel.set(
+        (Math.random() - 0.5) * 2.6 * intensity,
+        1.4 + Math.random() * 2.5 * intensity,
+        (Math.random() - 0.5) * 2.4 * intensity
+      );
+      em.maxLife = 0.35 + Math.random() * 0.4;
+      em.life = em.maxLife;
+      em.scale = 0.9 + Math.random() * 1.1;
       spawned++;
     }
   }
@@ -1143,7 +1280,7 @@ class SnowArena3D {
     }
     this.controls.update();
 
-    this.updateBladeSkin(payload.blade);
+    this.updateBladeSkin(payload.blade, payload.flameLit !== false);
     this.applyPose(this.player, payload.playerPose, 1, dt);
 
     if (payload.showGhost && payload.ghostPose) {
@@ -1191,6 +1328,61 @@ class SnowArena3D {
       ringMat.opacity = 0;
     }
 
+    // Brisingr dynamic blade blue PointLight + rising flame embers
+    if (this.isFlameActive) {
+      const h = this.player.handPosWorld;
+      const t = this.player.tipPosWorld;
+      const flicker = 2.0 + Math.sin(performance.now() * 0.024) * 0.45 + Math.cos(performance.now() * 0.039) * 0.25;
+      this.flameLight.position.set((h.x + t.x) * 0.5, (h.y + t.y) * 0.5 + 0.08, (h.z + t.z) * 0.5 + 0.2);
+      this.flameLight.intensity = flicker;
+
+      this.flameSpawnAcc += dt * (payload.trailActive ? 54 : 28);
+      while (this.flameSpawnAcc >= 1) {
+        this.flameSpawnAcc -= 1;
+        for (let i = 0; i < this.flameEmbers.length; i++) {
+          const em = this.flameEmbers[i];
+          if (em.active) continue;
+          const u = 0.1 + Math.random() * 0.9;
+          em.active = true;
+          em.pos.set(
+            h.x + (t.x - h.x) * u + (Math.random() - 0.5) * 0.06,
+            h.y + (t.y - h.y) * u + (Math.random() - 0.5) * 0.06,
+            h.z + (t.z - h.z) * u + (Math.random() - 0.5) * 0.06
+          );
+          em.vel.set((Math.random() - 0.5) * 0.36, 0.85 + Math.random() * 1.15, (Math.random() - 0.5) * 0.36);
+          em.maxLife = 0.28 + Math.random() * 0.32;
+          em.life = em.maxLife;
+          em.scale = 0.6 + Math.random() * 0.8;
+          break;
+        }
+      }
+    } else {
+      this.flameLight.intensity = 0;
+      this.flameSpawnAcc = 0;
+    }
+
+    for (let i = 0; i < this.flameEmbers.length; i++) {
+      const em = this.flameEmbers[i];
+      const mesh = this.flameMeshes[i];
+      if (!em.active) {
+        mesh.visible = false;
+        continue;
+      }
+      em.life -= dt;
+      if (em.life <= 0) {
+        em.active = false;
+        mesh.visible = false;
+        continue;
+      }
+      em.vel.x += (Math.random() - 0.5) * 1.4 * dt;
+      em.pos.addScaledVector(em.vel, dt);
+      const a = Math.max(0, em.life / em.maxLife);
+      mesh.visible = true;
+      mesh.position.copy(em.pos);
+      mesh.scale.setScalar(em.scale * (0.25 + a * 0.85));
+      (mesh.material as THREE.MeshBasicMaterial).opacity = a * 0.88;
+    }
+
     // Brief clash flash light decay
     if (this.flashIntensity > 0.01) {
       this.flashIntensity *= Math.exp(-8 * dt);
@@ -1201,13 +1393,13 @@ class SnowArena3D {
 
     // Brief rim feedback glow on duel outcome
     if (payload.duelFlash === 'perfect') {
-      this.flashLight.color.setHex(0xffe07d);
+      this.flashLight.color.setHex(this.isFlameActive ? 0x52d6ff : 0xffe07d);
       if (this.flashIntensity < 2.2) this.flashIntensity = 2.8;
     } else if (payload.duelFlash === 'bad') {
       this.flashLight.color.setHex(0xff5247);
       if (this.flashIntensity < 2.2) this.flashIntensity = 2.8;
     } else {
-      this.flashLight.color.setHex(0xffb55a);
+      this.flashLight.color.setHex(this.isFlameActive ? 0x38bdf8 : 0xffb55a);
     }
 
     this.updateTrailRibbon(Boolean(payload.trailActive), Boolean(payload.resetTrail));
