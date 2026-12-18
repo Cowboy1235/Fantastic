@@ -1,0 +1,165 @@
+{
+  "entities": {
+    "ProgressSave": {
+      "title": "ProgressSave",
+      "description": "Complete private cloud save document for a player's Solo Sword Trainer progress, blades, streaks, reps, records, and settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the save owner.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Schema version integer (currently 1)."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Total earned XP (0 to 10000000)."
+        },
+        "sessionsDone": {
+          "type": "integer",
+          "description": "Total completed timer sessions."
+        },
+        "streak": {
+          "type": "integer",
+          "description": "Current daily training streak count."
+        },
+        "lastTrainDay": {
+          "type": "string",
+          "description": "YYYY-MM-DD of the most recent training day or empty string.",
+          "maxLength": 16,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "safetyBonusDay": {
+          "type": "string",
+          "description": "YYYY-MM-DD when the daily safety XP bonus was claimed or empty string.",
+          "maxLength": 16,
+          "pattern": "^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$"
+        },
+        "reps": {
+          "type": "object",
+          "description": "Bounded map of drill ID to rep count (max 30 entries)."
+        },
+        "lifetimeReps": {
+          "type": "integer",
+          "description": "Total lifetime reps across all drills."
+        },
+        "goalBonusClaimed": {
+          "type": "object",
+          "description": "Bounded map of drill ID to claimed date string (max 30 entries)."
+        },
+        "guardsVisited": {
+          "type": "object",
+          "description": "Bounded map of guard ID to visited boolean (max 16 entries)."
+        },
+        "holdsDone": {
+          "type": "integer",
+          "description": "Total completed 30-second guard holds."
+        },
+        "safety": {
+          "type": "array",
+          "description": "Fixed 5-item boolean checklist for safety readiness."
+        },
+        "equippedBlade": {
+          "type": "string",
+          "description": "ID of the currently equipped Sword Armory blade.",
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "quizCorrectTotal": {
+          "type": "integer",
+          "description": "Total correct answers in Guard Quiz."
+        },
+        "quizBestStreak": {
+          "type": "integer",
+          "description": "Best consecutive Guard Quiz streak."
+        },
+        "reactionRoundsDone": {
+          "type": "integer",
+          "description": "Total completed Reaction Game rounds."
+        },
+        "reactionBestCount": {
+          "type": "integer",
+          "description": "Highest callout count in a single Reaction Game round."
+        },
+        "duelWins": {
+          "type": "integer",
+          "description": "Total Shadow Duel victories."
+        },
+        "duelBestCombo": {
+          "type": "integer",
+          "description": "Best consecutive parry combo in Shadow Duel."
+        },
+        "duelBestXP": {
+          "type": "integer",
+          "description": "Highest XP banked in a single Shadow Duel victory."
+        },
+        "duelSens": {
+          "type": "string",
+          "description": "Preferred webcam motion sensitivity.",
+          "enum": ["low", "normal", "high"],
+          "maxLength": 16
+        },
+        "showGhost": {
+          "type": "boolean",
+          "description": "Whether the frost-blue ghost opponent is shown on parry videos."
+        },
+        "videoCamView": {
+          "type": "string",
+          "description": "Preferred 3D video camera angle (side or top).",
+          "enum": ["side", "top"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set once on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "schemaVersion",
+        "xp",
+        "sessionsDone",
+        "streak",
+        "lastTrainDay",
+        "safetyBonusDay",
+        "reps",
+        "lifetimeReps",
+        "goalBonusClaimed",
+        "guardsVisited",
+        "holdsDone",
+        "safety",
+        "equippedBlade",
+        "quizCorrectTotal",
+        "quizBestStreak",
+        "reactionRoundsDone",
+        "reactionBestCount",
+        "duelWins",
+        "duelBestCombo",
+        "duelBestXP",
+        "duelSens",
+        "showGhost",
+        "videoCamView",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saves/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/ProgressSave"
+      },
+      "description": "Private single-owner cloud save document (always saveId == 'progress'). No public reads and no collection listing."
+    }
+  }
+}

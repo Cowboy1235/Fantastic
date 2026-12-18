@@ -1,0 +1,6 @@
+{
+  "name": "Solo Sword Trainer",
+  "description": "Solo sword training app with a 3D snowy stickman arena, camera-tracked Shadow Duel against a ghost opponent, interactive guard diagrams and quiz, reaction callout game, unlockable Sword Armory blades, and a live AI Sword Coach.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

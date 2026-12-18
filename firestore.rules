@@ -1,0 +1,121 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId && request.auth.token.email_verified == true;
+    }
+
+    function isValidDayStr(s) {
+      return s is string && s.size() <= 16 && s.matches('^(|[0-9]{4}-[0-9]{2}-[0-9]{2})$');
+    }
+
+    function isNonNegInt(v, maxVal) {
+      return v is int && v >= 0 && v <= maxVal;
+    }
+
+    function isValidSafetyList(arr) {
+      return arr is list
+        && arr.size() == 5
+        && arr[0] is bool
+        && arr[1] is bool
+        && arr[2] is bool
+        && arr[3] is bool
+        && arr[4] is bool;
+    }
+
+    function isValidProgressSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'schemaVersion', 'xp', 'sessionsDone', 'streak',
+          'lastTrainDay', 'safetyBonusDay', 'reps', 'lifetimeReps',
+          'goalBonusClaimed', 'guardsVisited', 'holdsDone', 'safety',
+          'equippedBlade', 'quizCorrectTotal', 'quizBestStreak',
+          'reactionRoundsDone', 'reactionBestCount', 'duelWins',
+          'duelBestCombo', 'duelBestXP', 'duelSens', 'showGhost',
+          'videoCamView', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'schemaVersion', 'xp', 'sessionsDone', 'streak',
+          'lastTrainDay', 'safetyBonusDay', 'reps', 'lifetimeReps',
+          'goalBonusClaimed', 'guardsVisited', 'holdsDone', 'safety',
+          'equippedBlade', 'quizCorrectTotal', 'quizBestStreak',
+          'reactionRoundsDone', 'reactionBestCount', 'duelWins',
+          'duelBestCombo', 'duelBestXP', 'duelSens', 'showGhost',
+          'videoCamView', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.schemaVersion is int && data.schemaVersion == 1
+        && isNonNegInt(data.xp, 10000000)
+        && isNonNegInt(data.sessionsDone, 100000)
+        && isNonNegInt(data.streak, 10000)
+        && isValidDayStr(data.lastTrainDay)
+        && isValidDayStr(data.safetyBonusDay)
+        && data.reps is map && data.reps.size() <= 30
+        && isNonNegInt(data.lifetimeReps, 10000000)
+        && data.goalBonusClaimed is map && data.goalBonusClaimed.size() <= 30
+        && data.guardsVisited is map && data.guardsVisited.size() <= 16
+        && isNonNegInt(data.holdsDone, 1000000)
+        && isValidSafetyList(data.safety)
+        && data.equippedBlade is string && data.equippedBlade.size() >= 1 && data.equippedBlade.size() <= 40 && data.equippedBlade.matches('^[a-zA-Z0-9_\\-]+$')
+        && isNonNegInt(data.quizCorrectTotal, 1000000)
+        && isNonNegInt(data.quizBestStreak, 100000)
+        && isNonNegInt(data.reactionRoundsDone, 100000)
+        && isNonNegInt(data.reactionBestCount, 10000)
+        && isNonNegInt(data.duelWins, 100000)
+        && isNonNegInt(data.duelBestCombo, 10000)
+        && isNonNegInt(data.duelBestXP, 1000000)
+        && data.duelSens is string && data.duelSens in ['low', 'normal', 'high']
+        && data.showGhost is bool
+        && data.videoCamView is string && data.videoCamView in ['side', 'top']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId}/saves/{saveId} {
+      allow get: if isValidId(userId) && saveId == 'progress' && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && saveId == 'progress'
+        && isValidProgressSave(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwner(userId)
+        && isValidId(userId)
+        && saveId == 'progress'
+        && isValidProgressSave(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'xp', 'sessionsDone', 'streak', 'lastTrainDay', 'safetyBonusDay',
+          'reps', 'lifetimeReps', 'goalBonusClaimed', 'guardsVisited',
+          'holdsDone', 'safety', 'equippedBlade', 'quizCorrectTotal',
+          'quizBestStreak', 'reactionRoundsDone', 'reactionBestCount',
+          'duelWins', 'duelBestCombo', 'duelBestXP', 'duelSens',
+          'showGhost', 'videoCamView', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && saveId == 'progress' && isVerifiedOwner(userId);
+    }
+  }
+}

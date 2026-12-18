@@ -1,0 +1,17 @@
+{
+  "name": "Solo Sword Trainer",
+  "short_name": "Sword Trainer",
+  "description": "Solo sword training app with a 3D snowy stickman arena, camera-tracked Shadow Duel, guard quiz, reaction callout game, Sword Armory, cloud auto-save, and live AI Sword Coach.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0a09",
+  "theme_color": "#0c0a09",
+  "icons": [
+    {
+      "src": "/assets/app-icon.jpg",
+      "sizes": "1024x1024",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
